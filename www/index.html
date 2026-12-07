@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e4620" />
+  <title>إدارة الحول والقات</title>
+  <style>
+    :root {
+      --primary: #1e4620;
+      --primary-light: #2e6b32;
+      --soft-bg: #e8f3e9;
+      --page-bg: #f4f7f4;
+      --card-bg: #ffffff;
+      --text: #1b261c;
+      --muted: #5d6d5e;
+      --border: #dce6dd;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --radius: 14px;
+      --shadow: 0 4px 14px rgba(30, 70, 32, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page-bg);
+      color: var(--text);
+      padding-bottom: 86px;
+    }
+
+    /* الشريط العلوي */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-light { background: rgba(255,255,255,0.18); color: #fff; }
+    .btn-soft { background: var(--soft-bg); color: var(--primary); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    main {
+      max-width: 960px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* بطاقات الملخص */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .income { color: var(--success); }
+    .expense { color: var(--danger); }
+    .profit { color: var(--primary); }
+
+    /* بطاقات الأقسام */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--primary);
+    }
+
+    .quick-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .quick-item {
+      background: var(--soft-bg);
+      border: 1px solid #c7dec9;
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+    }
+
+    .quick-item h4 {
+      margin: 0 0 6px;
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    .quick-item p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* النماذج والجداول */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 8px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--soft-bg);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .bal-cell {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .person-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* شريط التنقل السفلي */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--soft-bg);
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--soft-bg);
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* تنسيق الطباعة */
+    @media print {
+      header, nav.bottom-nav, .no-print, .actions {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding-bottom: 0;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div>
+        <h1 class="header-title" id="headerFarmName">الحاجز الأعلى</h1>
+        <div class="header-sub" id="headerMeta">العملة: ر.ي • يعمل بدون إنترنت</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-light btn-sm" onclick="exportData()">نسخة احتياطية</button>
+        <button class="btn btn-light btn-sm" onclick="document.getElementById('importFile').click()">استعادة</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. ملخص الحول -->
+    <section id="sec-home" class="section active">
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-label">إجمالي الدخل</div>
+          <div class="stat-value income" id="sumIncome">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">إجمالي المصاريف</div>
+          <div class="stat-value expense" id="sumExpense">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">صافي الربح</div>
+          <div class="stat-value profit" id="sumProfit">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">البيانات الأساسية للحول</h3>
+          <button class="btn btn-primary btn-sm" onclick="saveFarmMeta()">حفظ التعديلات</button>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>اسم الحول / المزرعة</label>
+            <input type="text" id="metaFarmName" />
+          </div>
+          <div>
+            <label>المنطقة / الملاحظة</label>
+            <input type="text" id="metaRegion" />
+          </div>
+          <div>
+            <label>العملة</label>
+            <input type="text" id="metaCurrency" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:12px;">ملخصات الأقسام</h3>
+        <div class="quick-cards">
+          <div class="quick-item" onclick="switchTab('farm')">
+            <h4>حساب الحول</h4>
+            <p id="quickFarmInfo">عرض وتعديل الدخل والمصاريف</p>
+          </div>
+          <div class="quick-item" onclick="switchTab('qat')">
+            <h4>كشف حساب القات (المقوتين)</h4>
+            <p id="quickQatInfo">متابعة المبيعات والسحوبات والأرصدة</p>
+          </div>
+          <div class="quick-item" onclick="switchTab('workers')">
+            <h4>العمال والملقطين</h4>
+            <p id="quickWorkersInfo">متابعة الأجور والآجل والنقد</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. حساب الحول -->
+    <section id="sec-farm" class="section">
+      <div class="card no-print">
+        <h3 class="card-title" style="margin-bottom:12px;">إضافة / تعديل عملية في حساب الحول</h3>
+        <input type="hidden" id="farmEditId" />
+        <div class="form-grid">
+          <div>
+            <label>التاريخ</label>
+            <input type="date" id="farmDate" onchange="autoFillDay('farmDate', 'farmDay')" />
+          </div>
+          <div>
+            <label>اليوم</label>
+            <input type="text" id="farmDay" placeholder="مثال: الاثنين" />
+          </div>
+          <div>
+            <label>النوع</label>
+            <select id="farmType">
+              <option value="income">دخل / بيع (له)</option>
+              <option value="expense">مصروف / خرج (عليه)</option>
+            </select>
+          </div>
+          <div>
+            <label>البيان</label>
+            <input type="text" id="farmDesc" placeholder="مثال: ديزل، سقي، مبيعات" />
+          </div>
+          <div>
+            <label>المبلغ</label>
+            <input type="number" id="farmAmount" step="any" placeholder="0" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="saveFarmEntry()">حفظ العملية</button>
+          <button class="btn btn-soft" onclick="resetFarmForm()">تفريغ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">سجل حساب الحول (مع الرصيد التراكمي)</h3>
+          <div class="no-print" style="display:flex; gap:6px;">
+            <button class="btn btn-soft btn-sm" onclick="shareFarmReport()">مشاركة / نسخ</button>
+            <button class="btn btn-soft btn-sm" onclick="window.print()">طباعة / PDF</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>اليوم</th>
+                <th>البيان</th>
+                <th>له (دخل)</th>
+                <th>عليه (مصروف)</th>
+                <th>الرصيد التراكمي</th>
+                <th class="no-print">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="farmTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. كشف حساب القات (المقوتين) -->
+    <section id="sec-qat" class="section">
+      <div class="card no-print">
+        <div class="card-header">
+          <h3 class="card-title">المقوتون</h3>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="newQatPersonName" placeholder="اسم مقوت جديد..." style="width:150px;" />
+            <button class="btn btn-primary btn-sm" onclick="addQatPerson()">إضافة</button>
+            <button class="btn btn-soft btn-sm" onclick="renameActiveQatPerson()">تعديل الاسم</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteActiveQatPerson()">حذف المقوت</button>
+          </div>
+        </div>
+        <div class="person-bar" id="qatPersonsBar"></div>
+      </div>
+
+      <div class="card no-print">
+        <h3 class="card-title" style="margin-bottom:12px;">إضافة / تعديل حركة للمقوت: <span id="activeQatLabel">-</span></h3>
+        <input type="hidden" id="qatEditId" />
+        <div class="form-grid">
+          <div>
+            <label>التاريخ</label>
+            <input type="date" id="qatDate" onchange="autoFillDay('qatDate', 'qatDay')" />
+          </div>
+          <div>
+            <label>اليوم</label>
+            <input type="text" id="qatDay" placeholder="مثال: الاثنين" />
+          </div>
+          <div>
+            <label>نوع الحركة</label>
+            <select id="qatType">
+              <option value="sale">تسليم / بيع قات</option>
+              <option value="withdraw">سحب / دفعة</option>
+            </select>
+          </div>
+          <div>
+            <label>نوع القات / البيان</label>
+            <input type="text" id="qatKind" placeholder="مثال: روس، عوارض" />
+          </div>
+          <div>
+            <label>الكمية / العدد</label>
+            <input type="number" id="qatQty" step="any" value="1" />
+          </div>
+          <div>
+            <label>السعر / القيمة</label>
+            <input type="number" id="qatPrice" step="any" placeholder="0" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="saveQatEntry()">حفظ الحركة</button>
+          <button class="btn btn-soft" onclick="resetQatForm()">تفريغ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">كشف حساب المقوت: <span id="activeQatReportTitle">-</span></h3>
+          <div class="no-print" style="display:flex; gap:6px;">
+            <button class="btn btn-soft btn-sm" onclick="shareQatReport()">مشاركة / نسخ</button>
+            <button class="btn btn-soft btn-sm" onclick="window.print()">طباعة / PDF</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>اليوم</th>
+                <th>النوع</th>
+                <th>البيان</th>
+                <th>العدد</th>
+                <th>القيمة</th>
+                <th>الرصيد التراكمي</th>
+                <th class="no-print">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="qatTableBody"></tbody>
+          </table>
+        </div>
+        <div class="summary-strip" id="qatSummaryStrip"></div>
+      </div>
+    </section>
+
+    <!-- 4. العمال والملقطين -->
+    <section id="sec-workers" class="section">
+      <div class="card no-print">
+        <div class="card-header">
+          <h3 class="card-title">العمال والملقطين</h3>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="newWorkerName" placeholder="اسم عامل أو ملقط..." style="width:150px;" />
+            <button class="btn btn-primary btn-sm" onclick="addWorker()">إضافة</button>
+            <button class="btn btn-soft btn-sm" onclick="renameActiveWorker()">تعديل الاسم</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteActiveWorker()">حذف الاسم</button>
+          </div>
+        </div>
+        <div class="person-bar" id="workersBar"></div>
+      </div>
+
+      <div class="card no-print">
+        <h3 class="card-title" style="margin-bottom:12px;">إضافة / تعديل سجل لـ: <span id="activeWorkerLabel">-</span></h3>
+        <input type="hidden" id="workerEditId" />
+        <div class="form-grid">
+          <div>
+            <label>التاريخ</label>
+            <input type="date" id="workerDate" onchange="autoFillDay('workerDate', 'workerDay')" />
+          </div>
+          <div>
+            <label>اليوم</label>
+            <input type="text" id="workerDay" placeholder="مثال: الاثنين" />
+          </div>
+          <div>
+            <label>النوع</label>
+            <select id="workerType">
+              <option value="credit">آجل (مستحق له)</option>
+              <option value="cash">نقد / مدفوع (مسلّم له)</option>
+            </select>
+          </div>
+          <div>
+            <label>البيان</label>
+            <input type="text" id="workerDesc" placeholder="مثال: لقاط، كسار، برحة" />
+          </div>
+          <div>
+            <label>المبلغ</label>
+            <input type="number" id="workerAmount" step="any" placeholder="0" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="saveWorkerEntry()">حفظ السجل</button>
+          <button class="btn btn-soft" onclick="resetWorkerForm()">تفريغ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">كشف حساب: <span id="activeWorkerReportTitle">-</span></h3>
+          <div class="no-print" style="display:flex; gap:6px;">
+            <button class="btn btn-soft btn-sm" onclick="shareWorkerReport()">مشاركة / نسخ</button>
+            <button class="btn btn-soft btn-sm" onclick="window.print()">طباعة / PDF</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>اليوم</th>
+                <th>البيان</th>
+                <th>آجل (له)</th>
+                <th>نقد (عليه)</th>
+                <th>الرصيد التراكمي</th>
+                <th class="no-print">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="workerTableBody"></tbody>
+          </table>
+        </div>
+        <div class="summary-strip" id="workerSummaryStrip"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">الملخص</button>
+    <button class="nav-btn" id="nav-farm" onclick="switchTab('farm')">حساب الحول</button>
+    <button class="nav-btn" id="nav-qat" onclick="switchTab('qat')">القات</button>
+    <button class="nav-btn" id="nav-workers" onclick="switchTab('workers')">العمال</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "qat_farm_app_v2";
+    const ARABIC_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+    const defaultData = {
+      meta: {
+        farmName: "الحاجز الأعلى",
+        region: "",
+        currency: "ر.ي"
+      },
+      farmEntries: [
+        { id: "f1", date: "2026-12-07", day: "الاثنين", type: "income", desc: "إيراد مبيعات", amount: 190000 },
+        { id: "f2", date: "2026-12-07", day: "الاثنين", type: "expense", desc: "مصروف تشغيلي", amount: 95 }
+      ],
+      qatPersons: [
+        {
+          id: "q1",
+          name: "ود احمد",
+          entries: [
+            { id: "qe1", date: "2026-12-07", day: "الاثنين", type: "sale", kind: "قات", qty: 1, price: 210000 },
+            { id: "qe2", date: "2026-12-07", day: "الاثنين", type: "withdraw", kind: "سحب نقدي", qty: 1, price: 20000 }
+          ]
+        }
+      ],
+      activeQatId: "q1",
+      workers: [
+        {
+          id: "w1",
+          name: "احمد",
+          entries: []
+        }
+      ],
+      activeWorkerId: "w1"
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        return { ...structuredClone(defaultData), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function fmt(num) {
+      const n = Number(num) || 0;
+      return `${n.toLocaleString("en-US")} ${state.meta.currency || ""}`.trim();
+    }
+
+    function autoFillDay(dateInputId, dayInputId) {
+      const val = document.getElementById(dateInputId).value;
+      if (!val) return;
+      const d = new Date(val + "T00:00:00");
+      if (!isNaN(d.getTime())) {
+        document.getElementById(dayInputId).value = ARABIC_DAYS[d.getDay()];
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`sec-${tab}`).classList.add("active");
+      document.getElementById(`nav-${tab}`).classList.add("active");
+    }
+
+    function shareText(title, text) {
+      if (navigator.share) {
+        navigator.share({ title, text }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("تم نسخ كشف الحساب إلى الحافظة، يمكنك لصقه في واتساب أو أي تطبيق.");
+        });
+      } else {
+        prompt("انسخ النص التالي:", text);
+      }
+    }
+
+    /* بيانات الحول الأساسية */
+    function saveFarmMeta() {
+      state.meta.farmName = document.getElementById("metaFarmName").value.trim() || "الحاجز الأعلى";
+      state.meta.region = document.getElementById("metaRegion").value.trim();
+      state.meta.currency = document.getElementById("metaCurrency").value.trim() || "ر.ي";
+      saveState();
+      alert("تم حفظ البيانات الأساسية");
+    }
+
+    /* عمليات حساب الحول */
+    function saveFarmEntry() {
+      const id = document.getElementById("farmEditId").value;
+      const date = document.getElementById("farmDate").value;
+      const day = document.getElementById("farmDay").value.trim();
+      const type = document.getElementById("farmType").value;
+      const desc = document.getElementById("farmDesc").value.trim() || "عملية";
+      const amount = parseFloat(document.getElementById("farmAmount").value) || 0;
+
+      if (id) {
+        const idx = state.farmEntries.findIndex(x => x.id === id);
+        if (idx > -1) state.farmEntries[idx] = { id, date, day, type, desc, amount };
+      } else {
+        state.farmEntries.push({ id: "f_" + Date.now(), date, day, type, desc, amount });
+      }
+      resetFarmForm();
+      saveState();
+    }
+
+    function editFarmEntry(id) {
+      const item = state.farmEntries.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("farmEditId").value = item.id;
+      document.getElementById("farmDate").value = item.date || "";
+      document.getElementById("farmDay").value = item.day || "";
+      document.getElementById("farmType").value = item.type;
+      document.getElementById("farmDesc").value = item.desc;
+      document.getElementById("farmAmount").value = item.amount;
+    }
+
+    function deleteFarmEntry(id) {
+      if (!confirm("هل تريد حذف هذه العملية؟")) return;
+      state.farmEntries = state.farmEntries.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function resetFarmForm() {
+      document.getElementById("farmEditId").value = "";
+      document.getElementById("farmDesc").value = "";
+      document.getElementById("farmAmount").value = "";
+    }
+
+    function shareFarmReport() {
+      let running = 0;
+      const lines = state.farmEntries.map(x => {
+        const amt = Number(x.amount) || 0;
+        running += x.type === "income" ? amt : -amt;
+        return `- ${x.date || ""} (${x.day || ""}) | ${x.desc} | ${x.type === "income" ? "دخل:" : "مصروف:"} ${fmt(amt)} | الرصيد: ${fmt(running)}`;
+      });
+      const text = `كشف حساب الحول: ${state.meta.farmName}\n` + lines.join("\n") + `\nالصافي النهائي: ${fmt(running)}`;
+      shareText("كشف حساب الحول", text);
+    }
+
+    /* المقوتون */
+    function addQatPerson() {
+      const name = document.getElementById("newQatPersonName").value.trim();
+      if (!name) return;
+      const id = "q_" + Date.now();
+      state.qatPersons.push({ id, name, entries: [] });
+      state.activeQatId = id;
+      document.getElementById("newQatPersonName").value = "";
+      saveState();
+    }
+
+    function renameActiveQatPerson() {
+      const person = state.qatPersons.find(p => p.id === state.activeQatId);
+      if (!person) return;
+      const newName = prompt("أدخل الاسم الجديد للمقوت:", person.name);
+      if (newName && newName.trim()) {
+        person.name = newName.trim();
+        saveState();
+      }
+    }
+
+    function deleteActiveQatPerson() {
+      if (state.qatPersons.length <= 1) {
+        alert("يجب الإبقاء على مقوت واحد على الأقل.");
+        return;
+      }
+      if (!confirm("هل تريد حذف هذا المقوت وجميع سجلاته؟")) return;
+      state.qatPersons = state.qatPersons.filter(p => p.id !== state.activeQatId);
+      state.activeQatId = state.qatPersons[0].id;
+      saveState();
+    }
+
+    function saveQatEntry() {
+      const person = state.qatPersons.find(p => p.id === state.activeQatId);
+      if (!person) return;
+      const id = document.getElementById("qatEditId").value;
+      const date = document.getElementById("qatDate").value;
+      const day = document.getElementById("qatDay").value.trim();
+      const type = document.getElementById("qatType").value;
+      const kind = document.getElementById("qatKind").value.trim() || "قات";
+      const qty = parseFloat(document.getElementById("qatQty").value) || 1;
+      const price = parseFloat(document.getElementById("qatPrice").value) || 0;
+
+      if (id) {
+        const idx = person.entries.findIndex(x => x.id === id);
+        if (idx > -1) person.entries[idx] = { id, date, day, type, kind, qty, price };
+      } else {
+        person.entries.push({ id: "qe_" + Date.now(), date, day, type, kind, qty, price });
+      }
+      resetQatForm();
+      saveState();
+    }
+
+    function editQatEntry(id) {
+      const person = state.qatPersons.find(p => p.id === state.activeQatId);
+      const item = person?.entries.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("qatEditId").value = item.id;
+      document.getElementById("qatDate").value = item.date || "";
+      document.getElementById("qatDay").value = item.day || "";
+      document.getElementById("qatType").value = item.type;
+      document.getElementById("qatKind").value = item.kind;
+      document.getElementById("qatQty").value = item.qty;
+      document.getElementById("qatPrice").value = item.price;
+    }
+
+    function deleteQatEntry(id) {
+      if (!confirm("هل تريد حذف هذه الحركة؟")) return;
+      const person = state.qatPersons.find(p => p.id === state.activeQatId);
+      if (!person) return;
+      person.entries = person.entries.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function resetQatForm() {
+      document.getElementById("qatEditId").value = "";
+      document.getElementById("qatKind").value = "";
+      document.getElementById("qatQty").value = "1";
+      document.getElementById("qatPrice").value = "";
+    }
+
+    function shareQatReport() {
+      const person = state.qatPersons.find(p => p.id === state.activeQatId);
+      if (!person) return;
+      let running = 0;
+      const lines = person.entries.map(e => {
+        const total = (Number(e.qty) || 1) * (Number(e.price) || 0);
+        running += e.type === "sale" ? total : -total;
+        return `- ${e.date || ""} (${e.day || ""}) | ${e.type === "sale" ? "بيع:" : "سحب:"} ${e.kind} (${e.qty}) = ${fmt(total)} | الرصيد: ${fmt(running)}`;
+      });
+      const text = `كشف حساب القات - المقوت: ${person.name}\nالحول: ${state.meta.farmName}\n` + lines.join("\n") + `\nالرصيد المتبقي: ${fmt(running)}`;
+      shareText("كشف حساب القات", text);
+    }
+
+    /* العمال والملقطون */
+    function addWorker() {
+      const name = document.getElementById("newWorkerName").value.trim();
+      if (!name) return;
+      const id = "w_" + Date.now();
+      state.workers.push({ id, name, entries: [] });
+      state.activeWorkerId = id;
+      document.getElementById("newWorkerName").value = "";
+      saveState();
+    }
+
+    function renameActiveWorker() {
+      const worker = state.workers.find(w => w.id === state.activeWorkerId);
+      if (!worker) return;
+      const newName = prompt("أدخل الاسم الجديد للعامل أو الملقط:", worker.name);
+      if (newName && newName.trim()) {
+        worker.name = newName.trim();
+        saveState();
+      }
+    }
+
+    function deleteActiveWorker() {
+      if (state.workers.length <= 1) {
+        alert("يجب الإبقاء على اسم واحد على الأقل.");
+        return;
+      }
+      if (!confirm("هل تريد حذف هذا الاسم وجميع سجلاته؟")) return;
+      state.workers = state.workers.filter(w => w.id !== state.activeWorkerId);
+      state.activeWorkerId = state.workers[0].id;
+      saveState();
+    }
+
+    function saveWorkerEntry() {
+      const worker = state.workers.find(w => w.id === state.activeWorkerId);
+      if (!worker) return;
+      const id = document.getElementById("workerEditId").value;
+      const date = document.getElementById("workerDate").value;
+      const day = document.getElementById("workerDay").value.trim();
+      const type = document.getElementById("workerType").value;
+      const desc = document.getElementById("workerDesc").value.trim() || "عمل";
+      const amount = parseFloat(document.getElementById("workerAmount").value) || 0;
+
+      if (id) {
+        const idx = worker.entries.findIndex(x => x.id === id);
+        if (idx > -1) worker.entries[idx] = { id, date, day, type, desc, amount };
+      } else {
+        worker.entries.push({ id: "we_" + Date.now(), date, day, type, desc, amount });
+      }
+      resetWorkerForm();
+      saveState();
+    }
+
+    function editWorkerEntry(id) {
+      const worker = state.workers.find(w => w.id === state.activeWorkerId);
+      const item = worker?.entries.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("workerEditId").value = item.id;
+      document.getElementById("workerDate").value = item.date || "";
+      document.getElementById("workerDay").value = item.day || "";
+      document.getElementById("workerType").value = item.type;
+      document.getElementById("workerDesc").value = item.desc;
+      document.getElementById("workerAmount").value = item.amount;
+    }
+
+    function deleteWorkerEntry(id) {
+      if (!confirm("هل تريد حذف هذا السجل؟")) return;
+      const worker = state.workers.find(w => w.id === state.activeWorkerId);
+      if (!worker) return;
+      worker.entries = worker.entries.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function resetWorkerForm() {
+      document.getElementById("workerEditId").value = "";
+      document.getElementById("workerDesc").value = "";
+      document.getElementById("workerAmount").value = "";
+    }
+
+    function shareWorkerReport() {
+      const worker = state.workers.find(w => w.id === state.activeWorkerId);
+      if (!worker) return;
+      let running = 0;
+      const lines = worker.entries.map(e => {
+        const amt = Number(e.amount) || 0;
+        running += e.type === "credit" ? amt : -amt;
+        return `- ${e.date || ""} (${e.day || ""}) | ${e.desc} | ${e.type === "credit" ? "آجل:" : "نقد:"} ${fmt(amt)} | الرصيد: ${fmt(running)}`;
+      });
+      const text = `كشف حساب العامل/الملقط: ${worker.name}\nالحول: ${state.meta.farmName}\n` + lines.join("\n") + `\nالرصيد المتبقي له: ${fmt(running)}`;
+      shareText("كشف حساب العامل", text);
+    }
+
+    /* النسخ الاحتياطي */
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `نسخة_احتياطية_${state.meta.farmName || "الحول"}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = { ...structuredClone(defaultData), ...parsed };
+          saveState();
+          alert("تم استعادة النسخة الاحتياطية بنجاح");
+        } catch {
+          alert("ملف النسخة الاحتياطية غير صالح");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* العرض والتحديث */
+    function renderAll() {
+      document.getElementById("headerFarmName").textContent = state.meta.farmName || "الحاجز الأعلى";
+      document.getElementById("headerMeta").textContent =
+        `العملة: ${state.meta.currency || "ر.ي"} ${state.meta.region ? "• " + state.meta.region : "• يعمل بدون إنترنت"}`;
+
+      document.getElementById("metaFarmName").value = state.meta.farmName || "";
+      document.getElementById("metaRegion").value = state.meta.region || "";
+      document.getElementById("metaCurrency").value = state.meta.currency || "ر.ي";
+
+      // 1. حساب الحول مع الرصيد التراكمي
+      let income = 0, expense = 0, farmRunning = 0;
+      const farmBody = document.getElementById("farmTableBody");
+      farmBody.innerHTML = state.farmEntries.map(x => {
+        const amt = Number(x.amount) || 0;
+        if (x.type === "income") {
+          income += amt;
+          farmRunning += amt;
+        } else {
+          expense += amt;
+          farmRunning -= amt;
+        }
+        return `
+          <tr>
+            <td>${x.date || "-"}</td>
+            <td>${x.day || "-"}</td>
+            <td>${x.desc}</td>
+            <td class="income">${x.type === "income" ? fmt(amt) : "-"}</td>
+            <td class="expense">${x.type === "expense" ? fmt(amt) : "-"}</td>
+            <td class="bal-cell">${fmt(farmRunning)}</td>
+            <td class="actions no-print">
+              <button class="btn btn-soft btn-sm" onclick="editFarmEntry('${x.id}')">تعديل</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteFarmEntry('${x.id}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const profit = income - expense;
+      document.getElementById("sumIncome").textContent = fmt(income);
+      document.getElementById("sumExpense").textContent = fmt(expense);
+      document.getElementById("sumProfit").textContent = fmt(profit);
+      document.getElementById("quickFarmInfo").textContent = `عدد العمليات: ${state.farmEntries.length} • الصافي: ${fmt(profit)}`;
+
+      // 2. المقوتون مع الرصيد التراكمي
+      if (!state.qatPersons.some(p => p.id === state.activeQatId) && state.qatPersons[0]) {
+        state.activeQatId = state.qatPersons[0].id;
+      }
+      document.getElementById("qatPersonsBar").innerHTML = state.qatPersons.map(p => `
+        <button class="chip ${p.id === state.activeQatId ? "active" : ""}" onclick="state.activeQatId='${p.id}'; renderAll();">${p.name}</button>
+      `).join("");
+
+      const activeQat = state.qatPersons.find(p => p.id === state.activeQatId);
+      const qatName = activeQat ? activeQat.name : "-";
+      document.getElementById("activeQatLabel").textContent = qatName;
+      document.getElementById("activeQatReportTitle").textContent = qatName;
+
+      let qatSalesTotal = 0, qatWithdrawTotal = 0, qatRunning = 0;
+      const qatBody = document.getElementById("qatTableBody");
+      if (activeQat) {
+        qatBody.innerHTML = activeQat.entries.map(e => {
+          const total = (Number(e.qty) || 1) * (Number(e.price) || 0);
+          if (e.type === "sale") {
+            qatSalesTotal += total;
+            qatRunning += total;
+          } else {
+            qatWithdrawTotal += total;
+            qatRunning -= total;
+          }
+          return `
+            <tr>
+              <td>${e.date || "-"}</td>
+              <td>${e.day || "-"}</td>
+              <td>${e.type === "sale" ? "بيع/تسليم" : "سحب"}</td>
+              <td>${e.kind}</td>
+              <td>${e.qty}</td>
+              <td class="${e.type === "sale" ? "income" : "expense"}">${fmt(total)}</td>
+              <td class="bal-cell">${fmt(qatRunning)}</td>
+              <td class="actions no-print">
+                <button class="btn btn-soft btn-sm" onclick="editQatEntry('${e.id}')">تعديل</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteQatEntry('${e.id}')">حذف</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } else {
+        qatBody.innerHTML = "";
+      }
+
+      const qatBalance = qatSalesTotal - qatWithdrawTotal;
+      document.getElementById("qatSummaryStrip").innerHTML = `
+        <span>إجمالي المبيعات: ${fmt(qatSalesTotal)}</span>
+        <span>إجمالي السحب: ${fmt(qatWithdrawTotal)}</span>
+        <span>الرصيد المتبقي: ${fmt(qatBalance)}</span>
+      `;
+
+      const totalAllQatBalance = state.qatPersons.reduce((sum, p) => {
+        const s = p.entries.filter(e => e.type === "sale").reduce((a, b) => a + (Number(b.qty) || 1) * (Number(b.price) || 0), 0);
+        const w = p.entries.filter(e => e.type === "withdraw").reduce((a, b) => a + (Number(b.qty) || 1) * (Number(b.price) || 0), 0);
+        return sum + (s - w);
+      }, 0);
+      document.getElementById("quickQatInfo").textContent = `المقوتون: ${state.qatPersons.length} • إجمالي الأرصدة: ${fmt(totalAllQatBalance)}`;
+
+      // 3. العمال والملقطون مع الرصيد التراكمي
+      if (!state.workers.some(w => w.id === state.activeWorkerId) && state.workers[0]) {
+        state.activeWorkerId = state.workers[0].id;
+      }
+      document.getElementById("workersBar").innerHTML = state.workers.map(w => `
+        <button class="chip ${w.id === state.activeWorkerId ? "active" : ""}" onclick="state.activeWorkerId='${w.id}'; renderAll();">${w.name}</button>
+      `).join("");
+
+      const activeWorker = state.workers.find(w => w.id === state.activeWorkerId);
+      const workerName = activeWorker ? activeWorker.name : "-";
+      document.getElementById("activeWorkerLabel").textContent = workerName;
+      document.getElementById("activeWorkerReportTitle").textContent = workerName;
+
+      let wCredit = 0, wCash = 0, wRunning = 0;
+      const workerBody = document.getElementById("workerTableBody");
+      if (activeWorker) {
+        workerBody.innerHTML = activeWorker.entries.map(e => {
+          const amt = Number(e.amount) || 0;
+          if (e.type === "credit") {
+            wCredit += amt;
+            wRunning += amt;
+          } else {
+            wCash += amt;
+            wRunning -= amt;
+          }
+          return `
+            <tr>
+              <td>${e.date || "-"}</td>
+              <td>${e.day || "-"}</td>
+              <td>${e.desc}</td>
+              <td class="income">${e.type === "credit" ? fmt(amt) : "-"}</td>
+              <td class="expense">${e.type === "cash" ? fmt(amt) : "-"}</td>
+              <td class="bal-cell">${fmt(wRunning)}</td>
+              <td class="actions no-print">
+                <button class="btn btn-soft btn-sm" onclick="editWorkerEntry('${e.id}')">تعديل</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteWorkerEntry('${e.id}')">حذف</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } else {
+        workerBody.innerHTML = "";
+      }
+
+      document.getElementById("workerSummaryStrip").innerHTML = `
+        <span>إجمالي الآجل: ${fmt(wCredit)}</span>
+        <span>إجمالي النقد: ${fmt(wCash)}</span>
+        <span>المتبقي له: ${fmt(wCredit - wCash)}</span>
+      `;
+      document.getElementById("quickWorkersInfo").textContent = `الأسماء المسجلة: ${state.workers.length}`;
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
