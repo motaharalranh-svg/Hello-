@@ -1,0 +1,6 @@
+{
+  "appId": "com.farm.qatmanager",
+  "appName": "إدارة الحول والقات",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
