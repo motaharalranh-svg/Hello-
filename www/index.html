@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حساب الملقط والعامل</title>
+  <title>كشف حساب اللقاط والغلسه</title>
   <style>
     :root {
       --bg: #f4f6f5;
       --card: #ffffff;
       --primary: #1b5e20;
       --primary-light: #e8f5e9;
-      --expense: #b71c1c;
-      --expense-light: #ffebee;
+      --unsettled: #b71c1c;
+      --unsettled-light: #ffebee;
       --text: #1c2421;
       --muted: #5c6b64;
       --border: #dce3df;
@@ -71,8 +71,8 @@
     }
     .box small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
     .box strong { font-size: 14px; }
-    .income-txt { color: var(--primary); }
-    .expense-txt { color: var(--expense); }
+    .settled-txt { color: var(--primary); }
+    .unsettled-txt { color: var(--unsettled); }
 
     .card {
       background: var(--card);
@@ -110,8 +110,8 @@
       cursor: pointer;
     }
     button.danger {
-      background: var(--expense-light);
-      color: var(--expense);
+      background: var(--unsettled-light);
+      color: var(--unsettled);
       border: 1px solid #f5c6cb;
       padding: 5px 8px;
       font-size: 12px;
@@ -137,7 +137,7 @@
       text-align: right;
     }
     th { background: #f8faf9; color: var(--muted); }
-    .badge-inc {
+    .badge-settled {
       background: var(--primary-light);
       color: var(--primary);
       padding: 2px 6px;
@@ -145,9 +145,9 @@
       font-weight: bold;
       font-size: 11px;
     }
-    .badge-exp {
-      background: var(--expense-light);
-      color: var(--expense);
+    .badge-unsettled {
+      background: var(--unsettled-light);
+      color: var(--unsettled);
       padding: 2px 6px;
       border-radius: 5px;
       font-weight: bold;
@@ -159,11 +159,12 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
-      white-space: pre-wrap;
+      white-space: pre;
+      font-family: "Courier New", Courier, monospace;
       font-size: 12px;
-      line-height: 1.6;
-      max-height: 260px;
-      overflow-y: auto;
+      line-height: 1.55;
+      max-height: 280px;
+      overflow: auto;
       margin: 8px 0 0;
     }
 
@@ -187,39 +188,39 @@
 </head>
 <body>
   <header>
-    <h1>كشف حساب الملقط والعامل</h1>
-    <p>العملة: ريال يمني (ر.ي) — متابعة مستقلة للملقط والعمال</p>
+    <h1>كشف حساب اللقاط والغلسه</h1>
+    <p>العملة: ريال يمني (ر.ي) — متابعة مستقلة للقاط والغلسه</p>
   </header>
 
   <div class="container" id="appRoot">
     <div class="tabs">
-      <button type="button" class="tab-btn active" data-section="ملقط">حساب الملقط</button>
-      <button type="button" class="tab-btn" data-section="عامل">حساب العامل</button>
+      <button type="button" class="tab-btn active" data-section="لقاط">حساب لقاط</button>
+      <button type="button" class="tab-btn" data-section="غلسه">حساب غلسه</button>
     </div>
 
     <div class="summary">
       <div class="box">
-        <small>إجمالي الدخل</small>
-        <strong id="sumIncome" class="income-txt">0 ر.ي</strong>
+        <small>محاسب</small>
+        <strong id="sumSettled" class="settled-txt">0 ر.ي</strong>
       </div>
       <div class="box">
-        <small>إجمالي _الخرج_</small>
-        <strong id="sumExpense" class="expense-txt">0 ر.ي</strong>
+        <small>غير محاسب</small>
+        <strong id="sumUnsettled" class="unsettled-txt">0 ر.ي</strong>
       </div>
       <div class="box">
-        <small>صافي الرصيد</small>
-        <strong id="sumBalance">0 ر.ي</strong>
+        <small>المتبقي له</small>
+        <strong id="sumRemaining">0 ر.ي</strong>
       </div>
     </div>
 
     <div class="card">
-      <h2 id="formTitle">إضافة قيد جديد — حساب الملقط</h2>
+      <h2 id="formTitle">إضافة قيد جديد — حساب لقاط</h2>
       <form id="entryForm">
         <div class="row">
-          <input type="text" id="personName" placeholder="اسم الملقط / العامل (مثال: أحمد)" required />
+          <input type="text" id="personName" placeholder="الاسم (مثال: رائد)" required />
           <select id="entryType">
-            <option value="الدخل">الدخل</option>
-            <option value="_الخرج_">_الخرج_</option>
+            <option value="محاسب">محاسب</option>
+            <option value="غير محاسب">غير محاسب</option>
           </select>
         </div>
         <div class="row">
@@ -236,7 +237,7 @@
     </div>
 
     <div class="card">
-      <h2>سجل القيود والرصيد التراكمي</h2>
+      <h2>سجل القيود والمتبقي له</h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
@@ -246,7 +247,7 @@
               <th>النوع</th>
               <th>البيان</th>
               <th>المبلغ</th>
-              <th>الرصيد</th>
+              <th>المتبقي له</th>
               <th>إجراء</th>
             </tr>
           </thead>
@@ -265,13 +266,13 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "qat_worker_picker_accounts_v1";
+      const STORAGE_KEY = "qat_laqqat_ghalsah_v1";
       let memoryStore = null;
-      let activeSection = "ملقط";
+      let activeSection = "لقاط";
 
       const defaultData = {
-        "ملقط": [],
-        "عامل": []
+        "لقاط": [],
+        "غلسه": []
       };
 
       function showToast(msg) {
@@ -282,14 +283,19 @@
         showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
       }
 
+      function normalizeType(t) {
+        if (t === "محاسب" || t === "الدخل") return "محاسب";
+        return "غير محاسب";
+      }
+
       function loadData() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             return {
-              "ملقط": Array.isArray(parsed["ملقط"]) ? parsed["ملقط"] : [],
-              "عامل": Array.isArray(parsed["عامل"]) ? parsed["عامل"] : []
+              "لقاط": Array.isArray(parsed["لقاط"]) ? parsed["لقاط"] : [],
+              "غلسه": Array.isArray(parsed["غلسه"]) ? parsed["غلسه"] : []
             };
           }
         } catch (_) {}
@@ -314,90 +320,116 @@
         return d.toISOString().slice(0, 10);
       }
 
-      function buildStatementText(section, list) {
-        let income = 0;
-        let expense = 0;
-        let running = 0;
+      function padRight(str, len) {
+        const s = String(str ?? "");
+        return s.length >= len ? s.slice(0, len) : s + " ".repeat(len - s.length);
+      }
 
-        const lines = [
-          "========================================",
-          `كشف حساب: ${section}`,
-          "العملة: ريال يمني (ر.ي)",
-          `تاريخ الإصدار: ${todayStr()}`,
-          "========================================",
-          "م | التاريخ    | الاسم      | النوع   | البيان          | المبلغ     | الرصيد",
-          "--------------------------------------------------------------------------------"
-        ];
+      function padLeft(str, len) {
+        const s = String(str ?? "");
+        return s.length >= len ? s.slice(0, len) : " ".repeat(len - s.length) + s;
+      }
 
-        list.forEach((item, idx) => {
+      // حساب المتبقي له: غير محاسب يرفع المستحق، ومحاسب يخصم مما تم احتسابه
+      function calcTotals(list) {
+        let settled = 0;
+        let unsettled = 0;
+        let remaining = 0;
+
+        const rows = list.map((item, idx) => {
           const amt = Number(item.amount) || 0;
-          if (item.type === "الدخل") {
-            income += amt;
-            running += amt;
+          const kind = normalizeType(item.type);
+          if (kind === "محاسب") {
+            settled += amt;
+            remaining -= amt;
           } else {
-            expense += amt;
-            running -= amt;
+            unsettled += amt;
+            remaining += amt;
           }
-          lines.push(
-            `${idx + 1} | ${item.date} | ${item.person} | ${item.type} | ${item.note || "-"} | ${fmtNum(amt)} | ${fmtNum(running)}`
-          );
+          return {
+            no: idx + 1,
+            date: item.date || todayStr(),
+            person: item.person || "-",
+            kind,
+            note: item.note || "-",
+            amount: amt,
+            remaining
+          };
         });
 
-        lines.push("--------------------------------------------------------------------------------");
-        lines.push(`إجمالي الدخل  : ${fmtNum(income)} ر.ي`);
-        lines.push(`إجمالي _الخرج_: ${fmtNum(expense)} ر.ي`);
-        lines.push(`صافي الرصيد   : ${fmtNum(running)} ر.ي`);
-        lines.push("========================================");
-        return lines.join("\n");
+        return { settled, unsettled, remaining, rows };
+      }
+
+      // صيغة Style #3 الرسمية: جدول نصي واضح بأعمدة متوازنة ومجاميع نهائية
+      function buildStatementText(section, list) {
+        const { settled, unsettled, remaining, rows } = calcTotals(list);
+        const sep = "=========================================================================";
+        const dash = "-------------------------------------------------------------------------";
+
+        const header = [
+          sep,
+          `بيان حساب: حساب ${section}`,
+          "العملة   : ريال يمني (ر.ي)",
+          `التاريخ : ${todayStr()}`,
+          sep,
+          `${padRight("م", 3)} | ${padRight("التاريخ", 10)} | ${padRight("الاسم", 12)} | ${padRight("النوع", 10)} | ${padRight("البيان", 14)} | ${padLeft("المبلغ", 9)} | ${padLeft("المتبقي له", 10)}`,
+          dash
+        ];
+
+        const body = rows.length
+          ? rows.map((r) =>
+              `${padRight(r.no, 3)} | ${padRight(r.date, 10)} | ${padRight(r.person, 12)} | ${padRight(r.kind, 10)} | ${padRight(r.note, 14)} | ${padLeft(fmtNum(r.amount), 9)} | ${padLeft(fmtNum(r.remaining), 10)}`
+            )
+          : ["لا توجد قيود مسجلة في هذا الحساب."];
+
+        const footer = [
+          dash,
+          `محاسب      : ${fmtNum(settled)} ر.ي`,
+          `غير محاسب  : ${fmtNum(unsettled)} ر.ي`,
+          `المتبقي له : ${fmtNum(remaining)} ر.ي`,
+          sep
+        ];
+
+        return [...header, ...body, ...footer].join("\n");
       }
 
       function render() {
         const data = loadData();
         const list = data[activeSection] || [];
+        const { settled, unsettled, remaining, rows } = calcTotals(list);
 
         document.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.section === activeSection);
         });
         document.getElementById("formTitle").textContent = `إضافة قيد جديد — حساب ${activeSection}`;
 
-        let income = 0;
-        let expense = 0;
-        let running = 0;
         const tbody = document.getElementById("entriesBody");
         tbody.innerHTML = "";
 
-        if (!list.length) {
+        if (!rows.length) {
           tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#777;">لا توجد قيود مسجلة في حساب ${activeSection}</td></tr>`;
         } else {
-          list.forEach((item) => {
-            const amt = Number(item.amount) || 0;
-            if (item.type === "الدخل") {
-              income += amt;
-              running += amt;
-            } else {
-              expense += amt;
-              running -= amt;
-            }
+          rows.forEach((r, idx) => {
+            const origId = list[idx].id;
             const tr = document.createElement("tr");
             tr.innerHTML = `
-              <td>${item.date}</td>
-              <td>${item.person}</td>
-              <td><span class="${item.type === "الدخل" ? "badge-inc" : "badge-exp"}">${item.type}</span></td>
-              <td>${item.note || "-"}</td>
-              <td>${fmtNum(amt)}</td>
-              <td><strong>${fmtNum(running)}</strong></td>
-              <td><button type="button" class="danger" data-delete-id="${item.id}">حذف</button></td>
+              <td>${r.date}</td>
+              <td>${r.person}</td>
+              <td><span class="${r.kind === "محاسب" ? "badge-settled" : "badge-unsettled"}">${r.kind}</span></td>
+              <td>${r.note}</td>
+              <td>${fmtNum(r.amount)}</td>
+              <td><strong>${fmtNum(r.remaining)}</strong></td>
+              <td><button type="button" class="danger" data-delete-id="${origId}">حذف</button></td>
             `;
             tbody.appendChild(tr);
           });
         }
 
-        const net = income - expense;
-        document.getElementById("sumIncome").textContent = `${fmtNum(income)} ر.ي`;
-        document.getElementById("sumExpense").textContent = `${fmtNum(expense)} ر.ي`;
-        const balEl = document.getElementById("sumBalance");
-        balEl.textContent = `${fmtNum(net)} ر.ي`;
-        balEl.className = net >= 0 ? "income-txt" : "expense-txt";
+        document.getElementById("sumSettled").textContent = `${fmtNum(settled)} ر.ي`;
+        document.getElementById("sumUnsettled").textContent = `${fmtNum(unsettled)} ر.ي`;
+        const remEl = document.getElementById("sumRemaining");
+        remEl.textContent = `${fmtNum(remaining)} ر.ي`;
+        remEl.className = remaining > 0 ? "unsettled-txt" : "settled-txt";
 
         document.getElementById("statementBox").textContent = buildStatementText(activeSection, list);
       }
@@ -405,7 +437,7 @@
       document.getElementById("entryForm").addEventListener("submit", function (e) {
         e.preventDefault();
         const person = document.getElementById("personName").value.trim();
-        const type = document.getElementById("entryType").value;
+        const type = normalizeType(document.getElementById("entryType").value);
         const amount = parseFloat(document.getElementById("amount").value);
         const note = document.getElementById("note").value.trim();
 
@@ -427,7 +459,7 @@
         document.getElementById("amount").value = "";
         document.getElementById("note").value = "";
         render();
-        showToast(`تم حفظ القيد في حساب ${activeSection}`);
+        showToast(`تم حفظ القيد (${type}) في حساب ${activeSection}`);
       });
 
       document.getElementById("appRoot").addEventListener("click", function (e) {
