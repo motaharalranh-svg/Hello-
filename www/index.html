@@ -89,12 +89,23 @@
       gap: 8px;
       margin-bottom: 8px;
     }
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
     input, select, button {
       width: 100%;
       padding: 10px;
       border-radius: 7px;
       border: 1px solid var(--border);
       font-size: 14px;
+      background: #fff;
+      color: var(--text);
     }
     button.primary {
       background: var(--primary);
@@ -159,12 +170,13 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
-      white-space: pre;
-      font-family: "Courier New", Courier, monospace;
-      font-size: 12px;
-      line-height: 1.55;
-      max-height: 280px;
-      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.65;
+      max-height: 320px;
+      overflow-y: auto;
       margin: 8px 0 0;
     }
 
@@ -217,7 +229,7 @@
       <h2 id="formTitle">إضافة قيد جديد — حساب لقاط</h2>
       <form id="entryForm">
         <div class="row">
-          <input type="text" id="personName" placeholder="الاسم (مثال: رائد)" required />
+          <input type="text" id="personName" placeholder="الاسم" required />
           <select id="entryType">
             <option value="محاسب">محاسب</option>
             <option value="غير محاسب">غير محاسب</option>
@@ -225,7 +237,13 @@
         </div>
         <div class="row">
           <input type="number" id="amount" placeholder="المبلغ بالريال اليمني" min="1" step="any" required />
-          <input type="text" id="note" placeholder="البيان / ملاحظة (اختياري)" />
+          <div class="field-wrap">
+            <span class="field-label">التاريخ</span>
+            <input type="date" id="entryDate" required />
+          </div>
+        </div>
+        <div class="row">
+          <input type="text" id="note" placeholder="البيان / ملاحظة (اختياري)" style="grid-column: span 2;" />
         </div>
         <button type="submit" class="primary">حفظ القيد</button>
       </form>
@@ -317,20 +335,19 @@
 
       function todayStr() {
         const d = new Date();
-        return d.toISOString().slice(0, 10);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
       }
 
-      function padRight(str, len) {
-        const s = String(str ?? "");
-        return s.length >= len ? s.slice(0, len) : s + " ".repeat(len - s.length);
+      function setDefaultDateInput() {
+        const dateEl = document.getElementById("entryDate");
+        if (dateEl && !dateEl.value) {
+          dateEl.value = todayStr();
+        }
       }
 
-      function padLeft(str, len) {
-        const s = String(str ?? "");
-        return s.length >= len ? s.slice(0, len) : " ".repeat(len - s.length) + s;
-      }
-
-      // حساب المتبقي له: غير محاسب يرفع المستحق، ومحاسب يخصم مما تم احتسابه
       function calcTotals(list) {
         let settled = 0;
         let unsettled = 0;
@@ -360,40 +377,44 @@
         return { settled, unsettled, remaining, rows };
       }
 
-      // صيغة Style #3 الرسمية: جدول نصي واضح بأعمدة متوازنة ومجاميع نهائية
+      // كل سطر يضع العنوان وبياناته بجانبه في السطر نفسه دون كسر أسطر
       function buildStatementText(section, list) {
         const { settled, unsettled, remaining, rows } = calcTotals(list);
-        const sep = "=========================================================================";
-        const dash = "-------------------------------------------------------------------------";
+        const line = "----------------------------------------";
 
-        const header = [
-          sep,
-          `بيان حساب: حساب ${section}`,
-          "العملة   : ريال يمني (ر.ي)",
-          `التاريخ : ${todayStr()}`,
-          sep,
-          `${padRight("م", 3)} | ${padRight("التاريخ", 10)} | ${padRight("الاسم", 12)} | ${padRight("النوع", 10)} | ${padRight("البيان", 14)} | ${padLeft("المبلغ", 9)} | ${padLeft("المتبقي له", 10)}`,
-          dash
+        const out = [
+          line,
+          `كشف حساب: حساب ${section}`,
+          `تاريخ الإصدار: ${todayStr()}`,
+          "العملة: ريال يمني (ر.ي)",
+          line
         ];
 
-        const body = rows.length
-          ? rows.map((r) =>
-              `${padRight(r.no, 3)} | ${padRight(r.date, 10)} | ${padRight(r.person, 12)} | ${padRight(r.kind, 10)} | ${padRight(r.note, 14)} | ${padLeft(fmtNum(r.amount), 9)} | ${padLeft(fmtNum(r.remaining), 10)}`
-            )
-          : ["لا توجد قيود مسجلة في هذا الحساب."];
+        if (!rows.length) {
+          out.push("لا توجد قيود مسجلة في هذا الحساب.");
+        } else {
+          rows.forEach((r) => {
+            out.push(`قيد رقم: ${r.no}`);
+            out.push(`التاريخ: ${r.date}`);
+            out.push(`الاسم: ${r.person}`);
+            out.push(`النوع: ${r.kind}`);
+            out.push(`البيان: ${r.note}`);
+            out.push(`المبلغ: ${fmtNum(r.amount)} ر.ي`);
+            out.push(`المتبقي له: ${fmtNum(r.remaining)} ر.ي`);
+            out.push(line);
+          });
+        }
 
-        const footer = [
-          dash,
-          `محاسب      : ${fmtNum(settled)} ر.ي`,
-          `غير محاسب  : ${fmtNum(unsettled)} ر.ي`,
-          `المتبقي له : ${fmtNum(remaining)} ر.ي`,
-          sep
-        ];
+        out.push(`محاسب: ${fmtNum(settled)} ر.ي`);
+        out.push(`غير محاسب: ${fmtNum(unsettled)} ر.ي`);
+        out.push(`المتبقي له: ${fmtNum(remaining)} ر.ي`);
+        out.push(line);
 
-        return [...header, ...body, ...footer].join("\n");
+        return out.join("\n");
       }
 
       function render() {
+        setDefaultDateInput();
         const data = loadData();
         const list = data[activeSection] || [];
         const { settled, unsettled, remaining, rows } = calcTotals(list);
@@ -439,6 +460,7 @@
         const person = document.getElementById("personName").value.trim();
         const type = normalizeType(document.getElementById("entryType").value);
         const amount = parseFloat(document.getElementById("amount").value);
+        const chosenDate = document.getElementById("entryDate").value || todayStr();
         const note = document.getElementById("note").value.trim();
 
         if (!person || isNaN(amount) || amount <= 0) {
@@ -449,7 +471,7 @@
         const data = loadData();
         data[activeSection].push({
           id: Date.now().toString() + "_" + Math.random().toString(36).slice(2, 6),
-          date: todayStr(),
+          date: chosenDate,
           person,
           type,
           amount,
