@@ -120,12 +120,23 @@
       font-weight: bold;
       cursor: pointer;
     }
+    button.settle-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #a5d6a7;
+      padding: 5px 7px;
+      font-size: 11px;
+      font-weight: bold;
+      width: auto;
+      cursor: pointer;
+      margin-left: 4px;
+    }
     button.danger {
       background: var(--unsettled-light);
       color: var(--unsettled);
       border: 1px solid #f5c6cb;
-      padding: 5px 8px;
-      font-size: 12px;
+      padding: 5px 7px;
+      font-size: 11px;
       width: auto;
       cursor: pointer;
     }
@@ -348,6 +359,10 @@
         }
       }
 
+      // المنطق الصحيح:
+      // - محاسب: يوم لقط واستلم أجرته (لا يخصم من الأيام غير المحاسبة)
+      // - غير محاسب: يوم لقط ولم يستلم أجرته (يُضاف إلى المتبقي له)
+      // - المتبقي له = مجموع غير محاسب
       function calcTotals(list) {
         let settled = 0;
         let unsettled = 0;
@@ -358,7 +373,6 @@
           const kind = normalizeType(item.type);
           if (kind === "محاسب") {
             settled += amt;
-            remaining -= amt;
           } else {
             unsettled += amt;
             remaining += amt;
@@ -377,7 +391,6 @@
         return { settled, unsettled, remaining, rows };
       }
 
-      // كل سطر يضع العنوان وبياناته بجانبه في السطر نفسه دون كسر أسطر
       function buildStatementText(section, list) {
         const { settled, unsettled, remaining, rows } = calcTotals(list);
         const line = "----------------------------------------";
@@ -432,6 +445,9 @@
         } else {
           rows.forEach((r, idx) => {
             const origId = list[idx].id;
+            const settleAction = r.kind === "غير محاسب"
+              ? `<button type="button" class="settle-btn" data-settle-id="${origId}">حاسبته</button>`
+              : "";
             const tr = document.createElement("tr");
             tr.innerHTML = `
               <td>${r.date}</td>
@@ -440,7 +456,7 @@
               <td>${r.note}</td>
               <td>${fmtNum(r.amount)}</td>
               <td><strong>${fmtNum(r.remaining)}</strong></td>
-              <td><button type="button" class="danger" data-delete-id="${origId}">حذف</button></td>
+              <td style="white-space:nowrap;">${settleAction}<button type="button" class="danger" data-delete-id="${origId}">حذف</button></td>
             `;
             tbody.appendChild(tr);
           });
@@ -489,6 +505,20 @@
         if (tabBtn) {
           activeSection = tabBtn.dataset.section;
           render();
+          return;
+        }
+
+        const settleBtn = e.target.closest("[data-settle-id]");
+        if (settleBtn) {
+          const id = settleBtn.getAttribute("data-settle-id");
+          const data = loadData();
+          const item = data[activeSection].find((x) => x.id === id);
+          if (item) {
+            item.type = "محاسب";
+            saveData(data);
+            render();
+            showToast("تم تحويل القيد إلى محاسب");
+          }
           return;
         }
 
