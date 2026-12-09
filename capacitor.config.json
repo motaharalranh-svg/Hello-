@@ -1,6 +1,6 @@
 {
-  "appId": "com.farm.qatmanager",
-  "appName": "إدارة الحول والقات",
-  "webDir": "www",
-  "bundledWebRuntime": false
+  "appId": "com.yemen.qat.laqqat.ghalsat",
+  "appName": "حساب لقاط وغلسات",
+  "webDir": "www"
 }
+
