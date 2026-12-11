@@ -56,6 +56,41 @@
       border-color: var(--primary);
     }
 
+    .sub-filter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .sub-filter-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .sub-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      width: auto;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #f7faf8;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     .summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -209,13 +244,19 @@
 <body>
   <header>
     <h1>حسابات القات والجربة</h1>
-    <p>العملة: ريال يمني (ر.ي) — نماذج إدخال مستقلة للقات والجربة</p>
+    <p>العملة: ريال يمني (ر.ي) — حساب مستقل لكل جربة ولكل حساب قات</p>
   </header>
 
   <div class="container" id="appRoot">
     <div class="tabs">
       <button type="button" class="tab-btn active" data-section="الجربة">حساب الجربة</button>
       <button type="button" class="tab-btn" data-section="القات">حساب القات</button>
+    </div>
+
+    <!-- شريط اختيار الجربة أو حساب القات المستقل -->
+    <div class="sub-filter-card">
+      <div class="sub-filter-title" id="subFilterTitle">عرض حساب الجربة:</div>
+      <div class="sub-chips" id="subChips"></div>
     </div>
 
     <div class="summary">
@@ -287,6 +328,11 @@
         </div>
 
         <div class="field-group">
+          <label class="field-label" for="qatAccountName">اسم حساب القات (اختياري)</label>
+          <input type="text" id="qatAccountName" placeholder="مثال: حساب قات 1 أو اسم المشتري" />
+        </div>
+
+        <div class="field-group">
           <label class="field-label" for="qatType">نوع العملية</label>
           <select id="qatType">
             <option value="بيع أجل / تسليم قات">بيع أجل / تسليم قات</option>
@@ -345,7 +391,7 @@
     </div>
 
     <div class="card">
-      <h2 id="tableTitle">سجل العمليات والرصيد التراكمي — حساب الجربة</h2>
+      <h2 id="tableTitle">سجل العمليات والرصيد التراكمي</h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
@@ -366,9 +412,13 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "qat_and_jarba_separate_forms_v1";
+      const STORAGE_KEY = "qat_and_jarba_separate_accounts_v2";
       let memoryStore = null;
       let activeSection = "الجربة";
+      let selectedSub = {
+        "الجربة": "الكل",
+        "القات": "الكل"
+      };
 
       const defaultData = {
         "الجربة": [],
@@ -425,7 +475,38 @@
         return Number(n || 0).toLocaleString("en-US");
       }
 
-      // في حساب القات: "بيع أجل / تسليم قات" يضاف للدخل، و"سحب" يضاف للخرج
+      function getQatSubKey(item) {
+        if (item.qatAccountName && String(item.qatAccountName).trim()) {
+          return String(item.qatAccountName).trim();
+        }
+        return item.qatKind || "روس";
+      }
+
+      function getSubList(section, list) {
+        const set = new Set();
+        list.forEach((item) => {
+          if (section === "الجربة") {
+            if (item.jarbaName && String(item.jarbaName).trim()) {
+              set.add(String(item.jarbaName).trim());
+            }
+          } else {
+            set.add(getQatSubKey(item));
+          }
+        });
+        return ["الكل", ...Array.from(set)];
+      }
+
+      function getFilteredList(section, list) {
+        const curSub = selectedSub[section] || "الكل";
+        if (curSub === "الكل") return list;
+        return list.filter((item) => {
+          if (section === "الجربة") {
+            return String(item.jarbaName || "").trim() === curSub;
+          }
+          return getQatSubKey(item) === curSub;
+        });
+      }
+
       function isIncomeType(type) {
         return type === "الدخل" || type === "بيع أجل / تسليم قات";
       }
@@ -447,8 +528,9 @@
           return {
             no: idx + 1,
             date: item.date || todayStr(),
-            type: item.type || "بيع أجل / تسليم قات",
+            type: item.type || "الدخل",
             jarbaName: item.jarbaName || "-",
+            qatAccountName: item.qatAccountName || "-",
             qatKind: item.qatKind || "-",
             count: item.count ?? "-",
             bundlePrice: item.bundlePrice ?? "-",
@@ -463,18 +545,21 @@
       }
 
       function buildStatementText(section, list) {
+        const subLabel = selectedSub[section] || "الكل";
+        const headerScope = subLabel === "الكل" ? `حساب ${section} (الكل)` : `${section}: ${subLabel}`;
         const { income, expense, net, rows } = calcTotals(list);
         const sep = "----------------------------------------";
+
         const out = [
           sep,
-          `بيان حساب: حساب ${section}`,
+          `بيان حساب: ${headerScope}`,
           `تاريخ الإصدار: ${todayStr()}`,
           "العملة: ريال يمني (ر.ي)",
           sep
         ];
 
         if (!rows.length) {
-          out.push(`لا توجد عمليات مسجلة في حساب ${section}.`);
+          out.push(`لا توجد عمليات مسجلة في ${headerScope}.`);
         } else {
           rows.forEach((r) => {
             out.push(`عملية رقم: ${r.no}`);
@@ -483,6 +568,7 @@
             if (section === "الجربة") {
               out.push(`اسم الجربة: ${r.jarbaName}`);
             } else {
+              if (r.qatAccountName !== "-") out.push(`اسم الحساب: ${r.qatAccountName}`);
               out.push(`نوع القات: ${r.qatKind}`);
               if (r.count !== "-") out.push(`العدد: ${r.count}`);
               if (r.bundlePrice !== "-") out.push(`سعر الربطة: ${fmtNum(r.bundlePrice)} ر.ي`);
@@ -503,6 +589,28 @@
         return out.join("\n");
       }
 
+      function renderSubChips(allList) {
+        const subOptions = getSubList(activeSection, allList);
+        if (!subOptions.includes(selectedSub[activeSection])) {
+          selectedSub[activeSection] = "الكل";
+        }
+
+        document.getElementById("subFilterTitle").textContent = activeSection === "الجربة"
+          ? "اختر الجربة لعرض حسابها المستقل:"
+          : "اختر حساب القات لعرضه بشكل مستقل:";
+
+        const chipsWrap = document.getElementById("subChips");
+        chipsWrap.innerHTML = "";
+        subOptions.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn" + (selectedSub[activeSection] === opt ? " active" : "");
+          btn.setAttribute("data-sub-select", opt);
+          btn.textContent = opt;
+          chipsWrap.appendChild(btn);
+        });
+      }
+
       function renderTableHead() {
         const headRow = document.getElementById("tableHeadRow");
         if (activeSection === "الجربة") {
@@ -518,7 +626,7 @@
         } else {
           headRow.innerHTML = `
             <th>التاريخ</th>
-            <th>نوع القات</th>
+            <th>الحساب/القات</th>
             <th>النوع</th>
             <th>العدد/الربطة</th>
             <th>البيان</th>
@@ -540,22 +648,27 @@
           btn.classList.toggle("active", btn.dataset.section === activeSection);
         });
 
-        document.getElementById("tableTitle").textContent = `سجل العمليات والرصيد التراكمي — حساب ${activeSection}`;
+        const data = loadData();
+        const allList = data[activeSection] || [];
+        renderSubChips(allList);
+
+        const filteredList = getFilteredList(activeSection, allList);
+        const curSub = selectedSub[activeSection] || "الكل";
+        const scopeText = curSub === "الكل" ? `حساب ${activeSection} (الكل)` : `${activeSection}: ${curSub}`;
+        document.getElementById("tableTitle").textContent = `سجل العمليات والرصيد التراكمي — ${scopeText}`;
         renderTableHead();
 
-        const data = loadData();
-        const list = data[activeSection] || [];
-        const { income, expense, net, rows } = calcTotals(list);
+        const { income, expense, net, rows } = calcTotals(filteredList);
 
         const tbody = document.getElementById("entriesBody");
         tbody.innerHTML = "";
 
         const colSpan = isJarba ? 7 : 8;
         if (!rows.length) {
-          tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center;color:#777;">لا توجد قيود مسجلة في حساب ${activeSection}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center;color:#777;">لا توجد قيود مسجلة في ${scopeText}</td></tr>`;
         } else {
           rows.forEach((r, idx) => {
-            const origId = list[idx].id;
+            const origId = filteredList[idx].id;
             const badgeCls = isIncomeType(r.type) ? "badge-inc" : "badge-exp";
             const tr = document.createElement("tr");
             if (isJarba) {
@@ -569,12 +682,13 @@
                 <td><button type="button" class="danger" data-delete-id="${origId}">حذف</button></td>
               `;
             } else {
+              const labelQat = r.qatAccountName !== "-" ? `${r.qatAccountName} (${r.qatKind})` : r.qatKind;
               const qtyInfo = (r.count !== "-" || r.bundlePrice !== "-")
                 ? `${r.count} × ${r.bundlePrice}`
                 : "-";
               tr.innerHTML = `
                 <td>${r.date}</td>
-                <td>${r.qatKind}</td>
+                <td>${labelQat}</td>
                 <td><span class="${badgeCls}">${r.type}</span></td>
                 <td>${qtyInfo}</td>
                 <td>${r.details}</td>
@@ -593,7 +707,7 @@
         balEl.textContent = `${fmtNum(net)} ر.ي`;
         balEl.className = net >= 0 ? "income-txt" : "expense-txt";
 
-        document.getElementById("statementBox").textContent = buildStatementText(activeSection, list);
+        document.getElementById("statementBox").textContent = buildStatementText(activeSection, filteredList);
       }
 
       function autoCalcQatAmount() {
@@ -632,17 +746,19 @@
           notes
         });
         saveData(data);
+        selectedSub["الجربة"] = jarbaName;
         document.getElementById("jarbaName").value = "";
         document.getElementById("jarbaAmount").value = "";
         document.getElementById("jarbaDetails").value = "";
         document.getElementById("jarbaNotes").value = "";
         render();
-        showToast("تم حفظ العملية في حساب الجربة");
+        showToast(`تم الحفظ في حساب جربة: ${jarbaName}`);
       });
 
       document.getElementById("qatForm").addEventListener("submit", function (e) {
         e.preventDefault();
         const date = document.getElementById("qatDate").value || todayStr();
+        const qatAccountName = document.getElementById("qatAccountName").value.trim();
         const type = document.getElementById("qatType").value;
         const qatKind = document.getElementById("qatKind").value;
         const countRaw = document.getElementById("qatCount").value;
@@ -659,9 +775,10 @@
         }
 
         const data = loadData();
-        data["القات"].push({
+        const entry = {
           id: Date.now().toString() + "_" + Math.random().toString(36).slice(2, 6),
           date,
+          qatAccountName,
           type,
           qatKind,
           count,
@@ -669,21 +786,31 @@
           amount,
           details,
           notes
-        });
+        };
+        data["القات"].push(entry);
         saveData(data);
+        selectedSub["القات"] = getQatSubKey(entry);
+        document.getElementById("qatAccountName").value = "";
         document.getElementById("qatCount").value = "";
         document.getElementById("qatBundlePrice").value = "";
         document.getElementById("qatAmount").value = "";
         document.getElementById("qatDetails").value = "";
         document.getElementById("qatNotes").value = "";
         render();
-        showToast("تم حفظ العملية في حساب القات");
+        showToast(`تم الحفظ في: ${selectedSub["القات"]}`);
       });
 
       document.getElementById("appRoot").addEventListener("click", function (e) {
         const tabBtn = e.target.closest(".tab-btn");
         if (tabBtn) {
           activeSection = tabBtn.dataset.section;
+          render();
+          return;
+        }
+
+        const chipBtn = e.target.closest("[data-sub-select]");
+        if (chipBtn) {
+          selectedSub[activeSection] = chipBtn.getAttribute("data-sub-select");
           render();
           return;
         }
