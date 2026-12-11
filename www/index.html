@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حساب القات والجربة</title>
+  <title>حسابات القات والجربة</title>
   <style>
     :root {
       --bg: #f4f6f5;
@@ -81,20 +81,37 @@
       padding: 12px;
       margin-bottom: 12px;
     }
-    .card h2 { margin: 0 0 10px; font-size: 15px; }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
 
-    .row {
+    .field-group {
+      margin-bottom: 10px;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 8px;
     }
     input, select, button {
       width: 100%;
       padding: 10px;
-      border-radius: 7px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
     }
     button.primary {
       background: var(--primary);
@@ -123,13 +140,13 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 12.5px;
     }
     th, td {
       border-bottom: 1px solid var(--border);
@@ -160,12 +177,16 @@
       border-radius: 8px;
       padding: 10px;
       white-space: pre-wrap;
-      font-size: 12px;
-      line-height: 1.6;
-      max-height: 260px;
+      word-break: break-word;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.65;
+      max-height: 320px;
       overflow-y: auto;
       margin: 8px 0 0;
     }
+
+    .hidden { display: none; }
 
     .toast {
       position: fixed;
@@ -187,14 +208,14 @@
 </head>
 <body>
   <header>
-    <h1>كشف حساب القات والجربة</h1>
-    <p>العملة: ريال يمني (ر.ي) — متابعة مستقلة للقات والجربة</p>
+    <h1>حسابات القات والجربة</h1>
+    <p>العملة: ريال يمني (ر.ي) — نماذج إدخال مستقلة للقات والجربة</p>
   </header>
 
   <div class="container" id="appRoot">
     <div class="tabs">
-      <button type="button" class="tab-btn active" data-section="القات">حساب القات</button>
-      <button type="button" class="tab-btn" data-section="الجربة">حساب الجربة</button>
+      <button type="button" class="tab-btn active" data-section="الجربة">حساب الجربة</button>
+      <button type="button" class="tab-btn" data-section="القات">حساب القات</button>
     </div>
 
     <div class="summary">
@@ -212,43 +233,123 @@
       </div>
     </div>
 
-    <div class="card">
-      <h2 id="formTitle">إضافة قيد جديد — حساب القات</h2>
-      <form id="entryForm">
-        <div class="row">
-          <input type="text" id="itemName" placeholder="اسم الجربة / الصنف (مثال: الجربة العليا)" required />
-          <select id="entryType">
+    <!-- نموذج حساب الجربة المستقل -->
+    <div class="card" id="jarbaCard">
+      <h2>إضافة عملية جديدة — حساب الجربة</h2>
+      <form id="jarbaForm">
+        <div class="field-group">
+          <label class="field-label" for="jarbaDate">التاريخ</label>
+          <input type="date" id="jarbaDate" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="jarbaType">نوع العملية</label>
+          <select id="jarbaType">
             <option value="الدخل">الدخل</option>
             <option value="_الخرج_">_الخرج_</option>
           </select>
         </div>
-        <div class="row">
-          <input type="number" id="amount" placeholder="المبلغ بالريال اليمني" min="1" step="any" required />
-          <input type="text" id="note" placeholder="البيان / ملاحظة (اختياري)" />
-        </div>
-        <button type="submit" class="primary">حفظ القيد</button>
-      </form>
 
-      <div class="actions-bar">
+        <div class="field-group">
+          <label class="field-label" for="jarbaName">اسم الجربة</label>
+          <input type="text" id="jarbaName" placeholder="اكتب اسم الجربة" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="jarbaAmount">المبلغ (ريال يمني)</label>
+          <input type="number" id="jarbaAmount" placeholder="0" min="1" step="any" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="jarbaDetails">البيان</label>
+          <input type="text" id="jarbaDetails" placeholder="تفاصيل العملية" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="jarbaNotes">ملاحظات</label>
+          <input type="text" id="jarbaNotes" placeholder="اختياري" />
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="primary">حفظ العملية</button>
+          <button type="button" class="secondary" data-clear-form="jarbaForm">إلغاء / تفريغ</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- نموذج حساب القات المستقل -->
+    <div class="card hidden" id="qatCard">
+      <h2>إضافة عملية جديدة — حساب القات</h2>
+      <form id="qatForm">
+        <div class="field-group">
+          <label class="field-label" for="qatDate">التاريخ</label>
+          <input type="date" id="qatDate" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qatType">نوع العملية</label>
+          <select id="qatType">
+            <option value="بيع أجل / تسليم قات">بيع أجل / تسليم قات</option>
+            <option value="سحب">سحب</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qatKind">نوع القات</label>
+          <select id="qatKind">
+            <option value="روس">روس</option>
+            <option value="همداني">همداني</option>
+            <option value="خولاني">خولاني</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+        </div>
+
+        <div class="field-group row-2">
+          <div>
+            <label class="field-label" for="qatCount">العدد</label>
+            <input type="number" id="qatCount" placeholder="0" min="0" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="qatBundlePrice">سعر الربطة</label>
+            <input type="number" id="qatBundlePrice" placeholder="0" min="0" step="any" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qatAmount">المبلغ (ريال يمني)</label>
+          <input type="number" id="qatAmount" placeholder="0" min="1" step="any" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qatDetails">البيان</label>
+          <input type="text" id="qatDetails" placeholder="تفاصيل العملية" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qatNotes">ملاحظات</label>
+          <input type="text" id="qatNotes" placeholder="اختياري" />
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="primary">حفظ العملية</button>
+          <button type="button" class="secondary" data-clear-form="qatForm">إلغاء / تفريغ</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="actions-bar" style="margin-top:0;">
         <button type="button" class="secondary" id="copyBtn">نسخ الكشف (Style #3)</button>
         <button type="button" class="secondary" id="waBtn">إرسال عبر واتساب</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>سجل القيود والرصيد التراكمي</h2>
+      <h2 id="tableTitle">سجل العمليات والرصيد التراكمي — حساب الجربة</h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
-            <tr>
-              <th>التاريخ</th>
-              <th>الاسم/الجربة</th>
-              <th>النوع</th>
-              <th>البيان</th>
-              <th>المبلغ</th>
-              <th>الرصيد</th>
-              <th>إجراء</th>
-            </tr>
+            <tr id="tableHeadRow"></tr>
           </thead>
           <tbody id="entriesBody"></tbody>
         </table>
@@ -265,13 +366,13 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "qat_plot_accounts_v1";
+      const STORAGE_KEY = "qat_and_jarba_separate_forms_v1";
       let memoryStore = null;
-      let activeSection = "القات";
+      let activeSection = "الجربة";
 
       const defaultData = {
-        "القات": [],
-        "الجربة": []
+        "الجربة": [],
+        "القات": []
       };
 
       function showToast(msg) {
@@ -282,14 +383,29 @@
         showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
       }
 
+      function todayStr() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function initDates() {
+        const jDate = document.getElementById("jarbaDate");
+        const qDate = document.getElementById("qatDate");
+        if (jDate && !jDate.value) jDate.value = todayStr();
+        if (qDate && !qDate.value) qDate.value = todayStr();
+      }
+
       function loadData() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             return {
-              "القات": Array.isArray(parsed["القات"]) ? parsed["القات"] : [],
-              "الجربة": Array.isArray(parsed["الجربة"]) ? parsed["الجربة"] : []
+              "الجربة": Array.isArray(parsed["الجربة"]) ? parsed["الجربة"] : [],
+              "القات": Array.isArray(parsed["القات"]) ? parsed["القات"] : []
             };
           }
         } catch (_) {}
@@ -309,90 +425,168 @@
         return Number(n || 0).toLocaleString("en-US");
       }
 
-      function todayStr() {
-        const d = new Date();
-        return d.toISOString().slice(0, 10);
+      // في حساب القات: "بيع أجل / تسليم قات" يضاف للدخل، و"سحب" يضاف للخرج
+      function isIncomeType(type) {
+        return type === "الدخل" || type === "بيع أجل / تسليم قات";
       }
 
-      function buildStatementText(section, list) {
+      function calcTotals(list) {
         let income = 0;
         let expense = 0;
         let running = 0;
 
-        const lines = [
-          "========================================",
-          `كشف حساب: ${section}`,
-          "العملة: ريال يمني (ر.ي)",
-          `تاريخ الإصدار: ${todayStr()}`,
-          "========================================",
-          "م | التاريخ    | الاسم/الجربة | النوع   | البيان          | المبلغ     | الرصيد",
-          "--------------------------------------------------------------------------------"
-        ];
-
-        list.forEach((item, idx) => {
+        const rows = list.map((item, idx) => {
           const amt = Number(item.amount) || 0;
-          if (item.type === "الدخل") {
+          if (isIncomeType(item.type)) {
             income += amt;
             running += amt;
           } else {
             expense += amt;
             running -= amt;
           }
-          lines.push(
-            `${idx + 1} | ${item.date} | ${item.name} | ${item.type} | ${item.note || "-"} | ${fmtNum(amt)} | ${fmtNum(running)}`
-          );
+          return {
+            no: idx + 1,
+            date: item.date || todayStr(),
+            type: item.type || "بيع أجل / تسليم قات",
+            jarbaName: item.jarbaName || "-",
+            qatKind: item.qatKind || "-",
+            count: item.count ?? "-",
+            bundlePrice: item.bundlePrice ?? "-",
+            amount: amt,
+            details: item.details || "-",
+            notes: item.notes || "-",
+            running
+          };
         });
 
-        lines.push("--------------------------------------------------------------------------------");
-        lines.push(`إجمالي الدخل  : ${fmtNum(income)} ر.ي`);
-        lines.push(`إجمالي _الخرج_: ${fmtNum(expense)} ر.ي`);
-        lines.push(`صافي الرصيد   : ${fmtNum(running)} ر.ي`);
-        lines.push("========================================");
-        return lines.join("\n");
+        return { income, expense, net: income - expense, rows };
+      }
+
+      function buildStatementText(section, list) {
+        const { income, expense, net, rows } = calcTotals(list);
+        const sep = "----------------------------------------";
+        const out = [
+          sep,
+          `بيان حساب: حساب ${section}`,
+          `تاريخ الإصدار: ${todayStr()}`,
+          "العملة: ريال يمني (ر.ي)",
+          sep
+        ];
+
+        if (!rows.length) {
+          out.push(`لا توجد عمليات مسجلة في حساب ${section}.`);
+        } else {
+          rows.forEach((r) => {
+            out.push(`عملية رقم: ${r.no}`);
+            out.push(`التاريخ: ${r.date}`);
+            out.push(`نوع العملية: ${r.type}`);
+            if (section === "الجربة") {
+              out.push(`اسم الجربة: ${r.jarbaName}`);
+            } else {
+              out.push(`نوع القات: ${r.qatKind}`);
+              if (r.count !== "-") out.push(`العدد: ${r.count}`);
+              if (r.bundlePrice !== "-") out.push(`سعر الربطة: ${fmtNum(r.bundlePrice)} ر.ي`);
+            }
+            out.push(`المبلغ: ${fmtNum(r.amount)} ر.ي`);
+            out.push(`البيان: ${r.details}`);
+            if (r.notes !== "-") out.push(`ملاحظات: ${r.notes}`);
+            out.push(`الرصيد: ${fmtNum(r.running)} ر.ي`);
+            out.push(sep);
+          });
+        }
+
+        out.push(`إجمالي الدخل: ${fmtNum(income)} ر.ي`);
+        out.push(`إجمالي _الخرج_: ${fmtNum(expense)} ر.ي`);
+        out.push(`صافي الرصيد: ${fmtNum(net)} ر.ي`);
+        out.push(sep);
+
+        return out.join("\n");
+      }
+
+      function renderTableHead() {
+        const headRow = document.getElementById("tableHeadRow");
+        if (activeSection === "الجربة") {
+          headRow.innerHTML = `
+            <th>التاريخ</th>
+            <th>اسم الجربة</th>
+            <th>النوع</th>
+            <th>البيان</th>
+            <th>المبلغ</th>
+            <th>الرصيد</th>
+            <th>إجراء</th>
+          `;
+        } else {
+          headRow.innerHTML = `
+            <th>التاريخ</th>
+            <th>نوع القات</th>
+            <th>النوع</th>
+            <th>العدد/الربطة</th>
+            <th>البيان</th>
+            <th>المبلغ</th>
+            <th>الرصيد</th>
+            <th>إجراء</th>
+          `;
+        }
       }
 
       function render() {
-        const data = loadData();
-        const list = data[activeSection] || [];
+        initDates();
+
+        const isJarba = activeSection === "الجربة";
+        document.getElementById("jarbaCard").classList.toggle("hidden", !isJarba);
+        document.getElementById("qatCard").classList.toggle("hidden", isJarba);
 
         document.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.section === activeSection);
         });
-        document.getElementById("formTitle").textContent = `إضافة قيد جديد — حساب ${activeSection}`;
 
-        let income = 0;
-        let expense = 0;
-        let running = 0;
+        document.getElementById("tableTitle").textContent = `سجل العمليات والرصيد التراكمي — حساب ${activeSection}`;
+        renderTableHead();
+
+        const data = loadData();
+        const list = data[activeSection] || [];
+        const { income, expense, net, rows } = calcTotals(list);
+
         const tbody = document.getElementById("entriesBody");
         tbody.innerHTML = "";
 
-        if (!list.length) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#777;">لا توجد قيود مسجلة في حساب ${activeSection}</td></tr>`;
+        const colSpan = isJarba ? 7 : 8;
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center;color:#777;">لا توجد قيود مسجلة في حساب ${activeSection}</td></tr>`;
         } else {
-          list.forEach((item) => {
-            const amt = Number(item.amount) || 0;
-            if (item.type === "الدخل") {
-              income += amt;
-              running += amt;
-            } else {
-              expense += amt;
-              running -= amt;
-            }
+          rows.forEach((r, idx) => {
+            const origId = list[idx].id;
+            const badgeCls = isIncomeType(r.type) ? "badge-inc" : "badge-exp";
             const tr = document.createElement("tr");
-            tr.innerHTML = `
-              <td>${item.date}</td>
-              <td>${item.name}</td>
-              <td><span class="${item.type === "الدخل" ? "badge-inc" : "badge-exp"}">${item.type}</span></td>
-              <td>${item.note || "-"}</td>
-              <td>${fmtNum(amt)}</td>
-              <td><strong>${fmtNum(running)}</strong></td>
-              <td><button type="button" class="danger" data-delete-id="${item.id}">حذف</button></td>
-            `;
+            if (isJarba) {
+              tr.innerHTML = `
+                <td>${r.date}</td>
+                <td>${r.jarbaName}</td>
+                <td><span class="${badgeCls}">${r.type}</span></td>
+                <td>${r.details}</td>
+                <td>${fmtNum(r.amount)}</td>
+                <td><strong>${fmtNum(r.running)}</strong></td>
+                <td><button type="button" class="danger" data-delete-id="${origId}">حذف</button></td>
+              `;
+            } else {
+              const qtyInfo = (r.count !== "-" || r.bundlePrice !== "-")
+                ? `${r.count} × ${r.bundlePrice}`
+                : "-";
+              tr.innerHTML = `
+                <td>${r.date}</td>
+                <td>${r.qatKind}</td>
+                <td><span class="${badgeCls}">${r.type}</span></td>
+                <td>${qtyInfo}</td>
+                <td>${r.details}</td>
+                <td>${fmtNum(r.amount)}</td>
+                <td><strong>${fmtNum(r.running)}</strong></td>
+                <td><button type="button" class="danger" data-delete-id="${origId}">حذف</button></td>
+              `;
+            }
             tbody.appendChild(tr);
           });
         }
 
-        const net = income - expense;
         document.getElementById("sumIncome").textContent = `${fmtNum(income)} ر.ي`;
         document.getElementById("sumExpense").textContent = `${fmtNum(expense)} ر.ي`;
         const balEl = document.getElementById("sumBalance");
@@ -402,32 +596,88 @@
         document.getElementById("statementBox").textContent = buildStatementText(activeSection, list);
       }
 
-      document.getElementById("entryForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        const name = document.getElementById("itemName").value.trim();
-        const type = document.getElementById("entryType").value;
-        const amount = parseFloat(document.getElementById("amount").value);
-        const note = document.getElementById("note").value.trim();
+      function autoCalcQatAmount() {
+        const countVal = parseFloat(document.getElementById("qatCount").value);
+        const priceVal = parseFloat(document.getElementById("qatBundlePrice").value);
+        if (!isNaN(countVal) && countVal > 0 && !isNaN(priceVal) && priceVal > 0) {
+          document.getElementById("qatAmount").value = countVal * priceVal;
+        }
+      }
 
-        if (!name || isNaN(amount) || amount <= 0) {
-          showToast("يرجى إدخال الاسم ومبلغ صحيح");
+      document.getElementById("qatCount").addEventListener("input", autoCalcQatAmount);
+      document.getElementById("qatBundlePrice").addEventListener("input", autoCalcQatAmount);
+
+      document.getElementById("jarbaForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const date = document.getElementById("jarbaDate").value || todayStr();
+        const type = document.getElementById("jarbaType").value;
+        const jarbaName = document.getElementById("jarbaName").value.trim();
+        const amount = parseFloat(document.getElementById("jarbaAmount").value);
+        const details = document.getElementById("jarbaDetails").value.trim();
+        const notes = document.getElementById("jarbaNotes").value.trim();
+
+        if (!jarbaName || isNaN(amount) || amount <= 0) {
+          showToast("يرجى إدخال اسم الجربة ومبلغ صحيح");
           return;
         }
 
         const data = loadData();
-        data[activeSection].push({
+        data["الجربة"].push({
           id: Date.now().toString() + "_" + Math.random().toString(36).slice(2, 6),
-          date: todayStr(),
-          name,
+          date,
           type,
+          jarbaName,
           amount,
-          note
+          details,
+          notes
         });
         saveData(data);
-        document.getElementById("amount").value = "";
-        document.getElementById("note").value = "";
+        document.getElementById("jarbaName").value = "";
+        document.getElementById("jarbaAmount").value = "";
+        document.getElementById("jarbaDetails").value = "";
+        document.getElementById("jarbaNotes").value = "";
         render();
-        showToast(`تم حفظ القيد في حساب ${activeSection}`);
+        showToast("تم حفظ العملية في حساب الجربة");
+      });
+
+      document.getElementById("qatForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const date = document.getElementById("qatDate").value || todayStr();
+        const type = document.getElementById("qatType").value;
+        const qatKind = document.getElementById("qatKind").value;
+        const countRaw = document.getElementById("qatCount").value;
+        const priceRaw = document.getElementById("qatBundlePrice").value;
+        const count = countRaw !== "" ? parseFloat(countRaw) : "-";
+        const bundlePrice = priceRaw !== "" ? parseFloat(priceRaw) : "-";
+        const amount = parseFloat(document.getElementById("qatAmount").value);
+        const details = document.getElementById("qatDetails").value.trim();
+        const notes = document.getElementById("qatNotes").value.trim();
+
+        if (isNaN(amount) || amount <= 0) {
+          showToast("يرجى إدخال مبلغ صحيح");
+          return;
+        }
+
+        const data = loadData();
+        data["القات"].push({
+          id: Date.now().toString() + "_" + Math.random().toString(36).slice(2, 6),
+          date,
+          type,
+          qatKind,
+          count,
+          bundlePrice,
+          amount,
+          details,
+          notes
+        });
+        saveData(data);
+        document.getElementById("qatCount").value = "";
+        document.getElementById("qatBundlePrice").value = "";
+        document.getElementById("qatAmount").value = "";
+        document.getElementById("qatDetails").value = "";
+        document.getElementById("qatNotes").value = "";
+        render();
+        showToast("تم حفظ العملية في حساب القات");
       });
 
       document.getElementById("appRoot").addEventListener("click", function (e) {
@@ -435,6 +685,18 @@
         if (tabBtn) {
           activeSection = tabBtn.dataset.section;
           render();
+          return;
+        }
+
+        const clearBtn = e.target.closest("[data-clear-form]");
+        if (clearBtn) {
+          const formId = clearBtn.getAttribute("data-clear-form");
+          const form = document.getElementById(formId);
+          if (form) {
+            form.reset();
+            initDates();
+            showToast("تم تفريغ الحقول");
+          }
           return;
         }
 
@@ -479,3 +741,4 @@
   </script>
 </body>
 </html>
+ 
