@@ -3,306 +3,311 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سجل القات</title>
+  <title>حسابات الجربه والقات</title>
   <style>
     :root {
-      --emerald-900: #0b462f;
-      --emerald-700: #146c47;
-      --emerald-500: #1e8e5e;
-      --mint-bg: #dff4e8;
-      --rose-bg: #fde3e8;
-      --surface: #ffffff;
-      --canvas: #f2f5f8;
-      --ink: #17212b;
-      --sub: #5b6b7c;
-      --line: #d4dde8;
+      --navy: #0a2342;
+      --navy-2: #12355b;
+      --gold: #d4af37;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --green: #1b6b3a;
+      --green-bg: #eaf6ee;
+      --amber: #b26a00;
+      --amber-bg: #fff6e5;
+      --blue: #0d47a1;
+      --text: #16202a;
+      --muted: #5c6b7a;
+      --border: #dce3ec;
     }
 
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
 
     body {
       margin: 0;
-      background: var(--canvas);
-      color: var(--ink);
-      padding-bottom: 44px;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
     }
 
-    .hero-bar {
-      background: linear-gradient(125deg, var(--emerald-900) 0%, var(--emerald-700) 60%, var(--emerald-500) 100%);
+    .top-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 75%);
       color: #fff;
-      padding: 16px 18px;
-      box-shadow: 0 4px 14px rgba(11, 70, 47, 0.22);
+      padding: 13px 16px;
       position: sticky;
       top: 0;
-      z-index: 20;
-    }
-    .hero-inner {
-      max-width: 1000px;
-      margin: 0 auto;
+      z-index: 30;
+      border-bottom: 3px solid var(--gold);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      box-shadow: 0 3px 10px rgba(10, 35, 66, 0.22);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
     }
-    .hero-bar h1 {
+    .header-left h1 {
       margin: 0;
-      font-size: 24px;
+      font-size: 17px;
       font-weight: bold;
     }
-    .active-pill {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: bold;
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0;
     }
 
-    .wrap {
-      max-width: 1000px;
-      margin: 14px auto;
+    .container {
+      max-width: 780px;
+      margin: 12px auto;
       padding: 0 12px;
     }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
+    .jarba-card {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-      margin-bottom: 14px;
-      overflow: hidden;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
-    .panel-head {
-      background: #f7fafc;
-      border-bottom: 1px solid var(--line);
-      padding: 11px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .panel-title {
-      margin: 0;
-      font-size: 15px;
+    .jarba-label {
+      font-size: 14px;
       font-weight: bold;
-      color: var(--emerald-900);
+      color: var(--text);
+      margin-bottom: 10px;
+      display: block;
     }
-    .panel-body {
-      padding: 15px;
-    }
-
-    .chips-box {
+    .chips-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 10px;
     }
-    .j-chip {
-      border: 1px solid var(--line);
-      background: #f8fafc;
-      color: var(--ink);
-      padding: 7px 14px;
-      border-radius: 10px;
+    .chip-all {
+      background: var(--navy);
+      color: #fff;
+      border: 1px solid var(--navy);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      width: auto;
+    }
+    .chip-item {
+      background: #f5f8fb;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 999px;
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
-      transition: all 0.15s ease;
+      width: auto;
     }
-    .j-chip.active {
-      background: var(--emerald-700);
+    .chip-item.active {
+      background: var(--navy);
       color: #fff;
-      border-color: var(--emerald-700);
-      box-shadow: 0 2px 6px rgba(20, 108, 71, 0.25);
+      border-color: var(--navy);
     }
 
-    .mini-kpis {
+    .kpi-3-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 14px;
     }
-    @media (max-width: 640px) {
-      .mini-kpis { grid-template-columns: 1fr; }
+    .kpi-box {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
-    .mini-kpi {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 14px;
+    .kpi-box.income-k { border-color: #8fd1a6; background: #fcfffd; }
+    .kpi-box.withdraw-k { border-color: #f3c669; background: #fffdf8; }
+    .kpi-box.net-k { border-color: #7ea6e0; background: #f9fbff; }
+
+    .kpi-ico { font-size: 22px; margin-bottom: 6px; }
+    .kpi-title { font-size: 14px; color: var(--text); font-weight: bold; margin-bottom: 6px; }
+    .kpi-amount { font-size: 16px; font-weight: bold; direction: ltr; display: inline-block; }
+    .c-green { color: var(--green); }
+    .c-amber { color: var(--amber); }
+    .c-blue { color: var(--blue); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card-hdr {
+      background: var(--navy);
+      color: #fff;
+      padding: 11px 14px;
+      border-bottom: 2px solid var(--gold);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
-    .mini-kpi.kashf-box { border-right: 5px solid var(--emerald-700); background: #fcfffd; }
-    .mini-kpi.wd-box { border-right: 5px solid #c94a63; background: #fffdfd; }
-    .mini-kpi.net-box { border-right: 5px solid #1e40af; background: #fafcff; }
-    .mini-kpi span { font-size: 13px; color: var(--sub); font-weight: bold; }
-    .mini-kpi strong { font-size: 16px; direction: ltr; }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 11px;
-    }
-    @media (max-width: 840px) {
-      .form-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 500px) {
-      .form-grid { grid-template-columns: 1fr; }
-    }
-
-    .f-group label {
-      display: block;
-      font-size: 12.5px;
+    .card-hdr h2 {
+      margin: 0;
+      font-size: 15px;
       font-weight: bold;
-      color: var(--sub);
-      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+    .card-body { padding: 14px; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
     input, select, button {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 10px;
-      border: 1px solid #c7d2de;
+      border: 1px solid #cbd5e1;
       font-size: 14px;
       background: #fff;
-      color: var(--ink);
+      color: var(--text);
+    }
+    select.type-highlight {
+      border: 2px solid var(--gold);
+      background: #fffdf7;
+      font-weight: bold;
     }
     input:disabled, select:disabled {
       background: #eef2f6;
-      color: #8f9ead;
-      border-style: dashed;
+      color: #8c9aa9;
       cursor: not-allowed;
     }
     input:focus, select:focus {
       outline: none;
-      border-color: var(--emerald-700);
-      box-shadow: 0 0 0 3px rgba(20, 108, 71, 0.14);
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
     }
 
-    .actions-bar {
+    .form-btns {
       display: grid;
-      grid-template-columns: 2fr 1fr;
+      grid-template-columns: 1.6fr 1fr;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 16px;
     }
-    .btn-primary {
-      background: var(--emerald-700);
+    .btn-save-green {
+      background: var(--green);
       color: #fff;
       border: none;
       font-weight: bold;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .btn-secondary {
-      background: #f3f6f9;
-      color: var(--ink);
-      border: 1px solid #c7d2de;
+    .btn-reset-gray {
+      background: #f1f3f6;
+      color: var(--text);
+      border: 1px solid #cfd8e3;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-tool {
+      background: #eef3f9;
+      color: var(--navy);
+      border: 1px solid #c5d3e3;
       font-weight: bold;
       cursor: pointer;
     }
-    .btn-outline {
-      background: #edf7f1;
-      color: var(--emerald-900);
-      border: 1px solid #9fd2b9;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-danger {
-      background: #fdebec;
-      color: #b91c1c;
-      border: 1px solid #f5b7ba;
+    .btn-del {
+      background: #fdecec;
+      color: #b71c1c;
+      border: 1px solid #f2bcbc;
       padding: 5px 10px;
       width: auto;
       font-size: 12px;
-      border-radius: 8px;
+      border-radius: 7px;
       font-weight: bold;
       cursor: pointer;
     }
 
-    .tbl-scroll { overflow-x: auto; }
+    .tbl-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 720px;
-      font-size: 13.5px;
+      font-size: 12.5px;
+      min-width: 640px;
     }
     th, td {
-      border: 1px solid var(--line);
-      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 7px;
       text-align: center;
     }
     th {
-      background: #eef4f1;
-      color: var(--emerald-900);
+      background: #f5f8fb;
+      color: var(--muted);
       font-weight: bold;
     }
-    tbody tr:nth-child(even) {
-      background: #fbfcfd;
-    }
-    .col-sale-green {
-      background-color: var(--mint-bg) !important;
+    .pill-sale {
+      background: var(--green-bg);
+      color: var(--green);
+      padding: 3px 8px;
+      border-radius: 6px;
       font-weight: bold;
+      font-size: 11.5px;
+      display: inline-block;
     }
-    .col-withdraw-pink {
-      background-color: var(--rose-bg) !important;
+    .pill-wd {
+      background: var(--amber-bg);
+      color: var(--amber);
+      padding: 3px 8px;
+      border-radius: 6px;
       font-weight: bold;
+      font-size: 11.5px;
+      display: inline-block;
     }
 
-    .summary-card {
-      max-width: 540px;
-      margin-right: auto;
-      margin-top: 16px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden;
-      background: #fff;
-    }
-    .summary-card-hdr {
-      background: #eef4f1;
-      color: var(--emerald-900);
-      padding: 9px 14px;
-      font-weight: bold;
-      font-size: 14px;
-      border-bottom: 1px solid var(--line);
-    }
-    .summary-tbl {
-      width: 100%;
-      min-width: 0;
-      border-collapse: collapse;
-    }
-    .summary-tbl td {
-      border: 1px solid var(--line);
-      padding: 9px 12px;
-      font-size: 14px;
-    }
-    .s-lbl { text-align: right; font-weight: bold; width: 45%; }
-    .s-val { text-align: center; font-weight: bold; direction: ltr; }
-    .s-kashf td.s-val { background: var(--rose-bg); }
-    .s-wd td.s-val { background: var(--mint-bg); }
-    .s-net td { background: #f8fafc; font-size: 15px; }
-
-    .tafqeet-box {
-      padding: 10px 14px 12px;
-      text-align: left;
-      font-size: 12.5px;
-      color: var(--sub);
-      line-height: 1.65;
-    }
-    .tafqeet-bold {
-      color: var(--ink);
-      font-weight: bold;
-    }
-
-    .share-grid {
+    .share-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-bottom: 10px;
     }
-    pre.style3-pre {
+    pre.statement-pre {
       background: #f8fafc;
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
       margin: 0;
@@ -315,15 +320,78 @@
       overflow-y: auto;
     }
 
+    .hidden { display: none !important; }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--navy);
+      border-top: 2px solid var(--gold);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 6px 4px;
+      z-index: 40;
+      box-shadow: 0 -3px 12px rgba(10, 35, 66, 0.25);
+    }
+    .b-nav {
+      background: transparent;
+      border: none;
+      color: #c8d4e3;
+      padding: 4px 2px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: auto;
+    }
+    .b-nav .b-ico { font-size: 17px; line-height: 1; }
+    .b-nav.active { color: var(--gold); }
+
+    .b-center {
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 0;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transform: translateY(-10px);
+    }
+    .gold-plus {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--navy);
+      border: 3px solid var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: bold;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 88px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--emerald-900);
+      background: var(--navy);
       color: #fff;
-      padding: 10px 18px;
-      border-radius: 10px;
+      border: 1px solid var(--gold);
+      padding: 10px 16px;
+      border-radius: 9px;
       font-size: 13px;
       font-weight: bold;
       opacity: 0;
@@ -335,54 +403,55 @@
   </style>
 </head>
 <body>
-  <header class="hero-bar">
-    <div class="hero-inner">
-      <h1>سجل القات</h1>
-      <div class="active-pill" id="headerJarbaBadge">الجربة: الكل</div>
+  <header class="top-header">
+    <div class="header-left">
+      <button type="button" class="icon-btn" id="topHomeBtn" title="الرئيسية">🏠</button>
+      <h1>حسابات الجربه والقات</h1>
     </div>
+    <button type="button" class="icon-btn" id="topSettingsBtn" title="الإعدادات">⚙️</button>
   </header>
 
-  <main class="wrap">
-    <section class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">الجرب المسجلة (حساب مستقل لكل جربة)</h2>
-        <button type="button" class="btn-danger" id="clearAllBtn">مسح الكل</button>
+  <main class="container">
+    <!-- شريط الجرب -->
+    <section class="jarba-card" id="jarbaSelectorCard">
+      <span class="jarba-label">اختر الجربه لعرض حسابها المستقل:</span>
+      <div class="chips-row" id="jarbaChipsRow"></div>
+    </section>
+
+    <!-- 3 بطاقات الملخص -->
+    <section class="kpi-3-grid" id="summaryCardsGrid">
+      <div class="kpi-box income-k">
+        <div class="kpi-ico">👷</div>
+        <div class="kpi-title">إجمالي الدخل</div>
+        <div class="kpi-amount c-green" id="sumIncomeTxt">0 ر.ي</div>
       </div>
-      <div class="panel-body">
-        <div class="chips-box" id="jarbaChips"></div>
+      <div class="kpi-box withdraw-k">
+        <div class="kpi-ico">💸</div>
+        <div class="kpi-title">إجمالي السحب</div>
+        <div class="kpi-amount c-amber" id="sumWithdrawTxt">0 ر.ي</div>
+      </div>
+      <div class="kpi-box net-k">
+        <div class="kpi-ico">👛</div>
+        <div class="kpi-title">صافي الرصيد</div>
+        <div class="kpi-amount c-blue" id="sumNetTxt">0 ر.ي</div>
       </div>
     </section>
 
-    <section class="mini-kpis">
-      <div class="mini-kpi kashf-box">
-        <span>إجمالي الكشف</span>
-        <strong id="topKashf">0</strong>
+    <!-- نموذج إضافة عملية جديدة -->
+    <section class="card" id="addEntryCard">
+      <div class="card-hdr">
+        <h2><span>📋</span> <span>إضافة عملية جديدة</span></h2>
       </div>
-      <div class="mini-kpi wd-box">
-        <span>إجمالي السحب</span>
-        <strong id="topWithdraw">0</strong>
-      </div>
-      <div class="mini-kpi net-box">
-        <span>الرصيد النهائي</span>
-        <strong id="topFinal">0</strong>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">إدخال قيد جديد</h2>
-      </div>
-      <div class="panel-body">
+      <div class="card-body">
         <form id="entryForm">
-          <div class="form-grid">
-            <div class="f-group">
-              <label for="fDate">التاريخ</label>
-              <input type="date" id="fDate" required />
+          <div class="field two-col">
+            <div>
+              <label for="opDate"><span>📅</span> <span>التاريخ</span></label>
+              <input type="date" id="opDate" required />
             </div>
-
-            <div class="f-group">
-              <label for="fDay">اليوم</label>
-              <select id="fDay" required>
+            <div>
+              <label for="opDay"><span>🗓️</span> <span>اليوم</span></label>
+              <select id="opDay" required>
                 <option value="السبت">السبت</option>
                 <option value="الأحد">الأحد</option>
                 <option value="الإثنين">الإثنين</option>
@@ -392,132 +461,160 @@
                 <option value="الجمعة">الجمعة</option>
               </select>
             </div>
+          </div>
 
-            <div class="f-group">
-              <label for="fType">النوع</label>
-              <select id="fType">
-                <option value="بيع آجل">بيع آجل</option>
-                <option value="سحب">سحب</option>
-              </select>
+          <div class="field">
+            <label for="opType"><span>⇄</span> <span>نوع العملية</span></label>
+            <select id="opType" class="type-highlight">
+              <option value="بيع آجل">بيع آجل</option>
+              <option value="سحب">سحب</option>
+              <option value="بيع آجل ، سحب">بيع آجل ، سحب</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="opJarba" id="opJarbaLbl"><span>🌿</span> <span>اسم الجربة</span></label>
+            <input type="text" id="opJarba" list="jarbaDatalist" placeholder="اكتب اسم الجربة" required />
+            <datalist id="jarbaDatalist"></datalist>
+          </div>
+
+          <div class="field">
+            <label for="opQatKind"><span>🌱</span> <span>نوع القات</span></label>
+            <select id="opQatKind">
+              <option value="روس ، عوارض">روس ، عوارض</option>
+              <option value="روس">روس</option>
+              <option value="عوارض">عوارض</option>
+            </select>
+          </div>
+
+          <div class="field two-col">
+            <div>
+              <label for="opCount"><span>🔢</span> <span>العدد</span></label>
+              <input type="number" id="opCount" placeholder="0" min="0" step="any" />
             </div>
-
-            <div class="f-group">
-              <label for="fJarba" id="fJarbaLabel">اسم الجربه (مطلوب)</label>
-              <input type="text" id="fJarba" list="jarbaList" placeholder="مثال: الحاجز الأعلى" required />
-              <datalist id="jarbaList"></datalist>
-            </div>
-
-            <div class="f-group">
-              <label for="fQat">نوع القات</label>
-              <select id="fQat">
-                <option value="روس">روس</option>
-                <option value="عوارض">عوارض</option>
-              </select>
-            </div>
-
-            <div class="f-group">
-              <label for="fCount">العدد</label>
-              <input type="number" id="fCount" placeholder="0" min="0" step="any" />
-            </div>
-
-            <div class="f-group">
-              <label for="fAmount" id="fAmountLabel">سعر الربطه / المبلغ</label>
-              <input type="number" id="fAmount" placeholder="0" min="0" step="any" />
-            </div>
-
-            <div class="f-group">
-              <label for="fNotes">ملاحظات (اختياري)</label>
-              <input type="text" id="fNotes" placeholder="اختياري" />
+            <div>
+              <label for="opBundlePrice"><span>🏷️</span> <span>سعر الربطة</span></label>
+              <input type="number" id="opBundlePrice" placeholder="0" min="0" step="any" />
             </div>
           </div>
 
-          <div class="actions-bar">
-            <button type="submit" class="btn-primary">حفظ القيد</button>
-            <button type="button" class="btn-secondary" id="resetFormBtn">تفريغ الحقول</button>
+          <div class="field">
+            <label for="opAmount" id="opAmountLbl"><span>💰</span> <span>المبلغ (ريال يمني)</span></label>
+            <input type="number" id="opAmount" placeholder="0" min="0.01" step="any" required />
+          </div>
+
+          <div class="field">
+            <label for="opDetails"><span>📄</span> <span>البيان</span></label>
+            <input type="text" id="opDetails" placeholder="تفاصيل العملية" />
+          </div>
+
+          <div class="field">
+            <label for="opNotes"><span>💬</span> <span>ملاحظات</span></label>
+            <input type="text" id="opNotes" placeholder="اختياري" />
+          </div>
+
+          <div class="form-btns">
+            <button type="submit" class="btn-save-green"><span>💾</span> <span>حفظ العملية</span></button>
+            <button type="button" class="btn-reset-gray" id="clearFormBtn"><span>↺</span> <span>إلغاء / تفريغ</span></button>
           </div>
         </form>
       </div>
     </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title" id="ledgerTitle">جدول السجل والرصيد التراكمي</h2>
+    <!-- سجل العمليات والرصيد التراكمي -->
+    <section class="card" id="recordsCard">
+      <div class="card-hdr">
+        <h2 id="recordsHeading">سجل العمليات والرصيد التراكمي</h2>
       </div>
-      <div class="panel-body">
-        <div class="tbl-scroll">
+      <div class="card-body">
+        <div class="tbl-wrap">
           <table>
             <thead>
               <tr>
-                <th>التاريخ</th>
-                <th>اليوم</th>
+                <th>التاريخ / اليوم</th>
+                <th>اسم الجربة</th>
                 <th>النوع</th>
                 <th>نوع القات</th>
-                <th>العدد</th>
-                <th>سعر الربطه</th>
-                <th>سحب</th>
+                <th>العدد × الربطة</th>
+                <th>البيان</th>
+                <th>المبلغ</th>
                 <th>الرصيد</th>
                 <th>حذف</th>
               </tr>
             </thead>
-            <tbody id="ledgerBody"></tbody>
+            <tbody id="recordsTbody"></tbody>
           </table>
-        </div>
-
-        <div class="summary-card">
-          <div class="summary-card-hdr" id="summaryHdr">الإجماليات والتفقيط</div>
-          <table class="summary-tbl">
-            <tbody>
-              <tr class="s-kashf">
-                <td class="s-lbl">إجمالي الكشف</td>
-                <td class="s-val" id="sumKashf">0</td>
-              </tr>
-              <tr class="s-wd">
-                <td class="s-lbl">إجمالي السحب</td>
-                <td class="s-val" id="sumWithdraw">0</td>
-              </tr>
-              <tr class="s-net">
-                <td class="s-lbl">الرصيد النهائي</td>
-                <td class="s-val" id="sumFinal">0</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="tafqeet-box">
-            <div class="tafqeet-bold" id="tafqeetText">صفر ريال يمني فقط لا غير</div>
-            <div>جميع المبالغ بالريال اليمني</div>
-          </div>
         </div>
       </div>
     </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">الكشف النصي الرسمي (Style #3)</h2>
+    <!-- الكشف النصي الرسمي (Style #3) -->
+    <section class="card" id="style3Card">
+      <div class="card-hdr">
+        <h2>الكشف النصي الرسمي (Style #3)</h2>
       </div>
-      <div class="panel-body">
-        <div class="share-grid">
-          <button type="button" class="btn-outline" id="copyStyle3Btn">نسخ الكشف (Style #3)</button>
-          <button type="button" class="btn-outline" id="waStyle3Btn">إرسال عبر واتساب</button>
+      <div class="card-body">
+        <div class="share-row">
+          <button type="button" class="btn-tool" id="copyStyle3Btn">نسخ الكشف (Style #3)</button>
+          <button type="button" class="btn-tool" id="waStyle3Btn">إرسال عبر واتساب</button>
         </div>
-        <pre class="style3-pre" id="style3Output"></pre>
+        <pre class="statement-pre" id="style3Box"></pre>
+      </div>
+    </section>
+
+    <!-- الإعدادات -->
+    <section class="card hidden" id="settingsCard">
+      <div class="card-hdr">
+        <h2>الإعدادات والبيانات</h2>
+      </div>
+      <div class="card-body">
+        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
+          البيانات محفوظة محلياً بالريال اليمني (ر.ي) مع فصل مستقل لكل جربة.
+        </p>
+        <button type="button" class="btn-del" id="wipeAllBtn">مسح جميع العمليات المحفوظة</button>
       </div>
     </section>
   </main>
 
-  <div class="toast" id="toastBox"></div>
+  <nav class="bottom-bar" id="bottomBar">
+    <button type="button" class="b-nav active" data-tab="home">
+      <span class="b-ico">🏠</span>
+      <span>الرئيسية</span>
+    </button>
+    <button type="button" class="b-nav" data-tab="accounts">
+      <span class="b-ico">👥</span>
+      <span>الحسابات</span>
+    </button>
+    <button type="button" class="b-center" data-tab="add">
+      <span class="gold-plus">+</span>
+      <span>إضافة عملية</span>
+    </button>
+    <button type="button" class="b-nav" data-tab="reports">
+      <span class="b-ico">📊</span>
+      <span>الكشوفات</span>
+    </button>
+    <button type="button" class="b-nav" data-tab="settings">
+      <span class="b-ico">⚙️</span>
+      <span>الإعدادات</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toastMsg"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "sijil_al_qat_jarba_v1";
-      const DAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-      let memStore = [];
-      let currentJarba = "الكل";
+      const STORAGE_KEY = "qat_jarba_sale_withdraw_v1";
+      const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      let memData = [];
+      let selectedJarba = "الكل";
+      let currentTab = "home";
 
-      function showToast(msg) {
-        const el = document.getElementById("toastBox");
+      function toast(msg) {
+        const el = document.getElementById("toastMsg");
         el.textContent = msg;
         el.classList.add("show");
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2200);
       }
 
       function todayISO() {
@@ -532,39 +629,67 @@
         if (!iso) return "";
         const p = iso.split("-");
         if (p.length !== 3) return iso;
-        return `${Number(p[1])}/${Number(p[2])}/${p[0]}`;
+        return `${p[0]}/${p[1]}/${p[2]}`;
       }
 
-      function dayFromISO(iso) {
-        if (!iso) return "الجمعة";
+      function dayFromDate(iso) {
+        if (!iso) return "الإثنين";
         const p = iso.split("-");
-        if (p.length !== 3) return "الجمعة";
+        if (p.length !== 3) return "الإثنين";
         const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-        if (isNaN(dt.getTime())) return "الجمعة";
-        return DAYS_AR[dt.getDay()];
+        if (isNaN(dt.getTime())) return "الإثنين";
+        return DAYS[dt.getDay()];
       }
 
       function syncDay(force) {
-        const dEl = document.getElementById("fDate");
-        const dayEl = document.getElementById("fDay");
+        const dEl = document.getElementById("opDate");
+        const dayEl = document.getElementById("opDay");
         if (!dEl.value) dEl.value = todayISO();
         if (force || !dayEl.dataset.manual) {
-          dayEl.value = dayFromISO(dEl.value);
+          dayEl.value = dayFromDate(dEl.value);
         }
       }
 
-      function syncMode() {
-        const isWithdraw = document.getElementById("fType").value === "سحب";
-        document.getElementById("fJarbaLabel").textContent = isWithdraw ? "كشف اي جربة (مطلوب)" : "اسم الجربه (مطلوب)";
-        document.getElementById("fJarba").placeholder = isWithdraw ? "مثال: الحاجز الأعلى" : "مثال: الحاجز الأعلى";
-        document.getElementById("fQat").disabled = isWithdraw;
-        document.getElementById("fCount").disabled = isWithdraw;
-        if (isWithdraw) document.getElementById("fCount").value = "";
-        document.getElementById("fAmountLabel").textContent = isWithdraw ? "مبلغ السحب (مطلوب)" : "سعر الربطه / المبلغ";
-        document.getElementById("fAmount").placeholder = isWithdraw ? "مثال: 20000" : "0";
+      function syncFormByType() {
+        const rawType = document.getElementById("opType").value;
+        const isWithdraw = rawType === "سحب";
+
+        const jarbaLbl = document.getElementById("opJarbaLbl");
+        const jarbaInp = document.getElementById("opJarba");
+        const qatSel = document.getElementById("opQatKind");
+        const cntInp = document.getElementById("opCount");
+        const prcInp = document.getElementById("opBundlePrice");
+        const amtLbl = document.getElementById("opAmountLbl");
+
+        if (isWithdraw) {
+          jarbaLbl.innerHTML = "<span>🌿</span> <span>كشف اي جربة (مطلوب)</span>";
+          jarbaInp.placeholder = "حدد الجربة المراد سحبها";
+          qatSel.disabled = true;
+          cntInp.disabled = true;
+          prcInp.disabled = true;
+          cntInp.value = "";
+          prcInp.value = "";
+          amtLbl.innerHTML = "<span>💰</span> <span>مبلغ السحب (ريال يمني)</span>";
+        } else {
+          jarbaLbl.innerHTML = "<span>🌿</span> <span>اسم الجربة</span>";
+          jarbaInp.placeholder = "اكتب اسم الجربة";
+          qatSel.disabled = false;
+          cntInp.disabled = false;
+          prcInp.disabled = false;
+          amtLbl.innerHTML = "<span>💰</span> <span>المبلغ (ريال يمني)</span>";
+        }
       }
 
-      function loadAll() {
+      function autoCalcAmount() {
+        if (document.getElementById("opType").value === "سحب") return;
+        const c = parseFloat(document.getElementById("opCount").value);
+        const p = parseFloat(document.getElementById("opBundlePrice").value);
+        if (!isNaN(c) && c > 0 && !isNaN(p) && p > 0) {
+          document.getElementById("opAmount").value = c * p;
+        }
+      }
+
+      function loadOps() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
@@ -572,327 +697,330 @@
             if (Array.isArray(parsed)) return parsed;
           }
         } catch (_) {}
-        return memStore;
+        return memData;
       }
 
-      function saveAll(arr) {
-        memStore = arr;
+      function saveOps(arr) {
+        memData = arr;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (_) {}
       }
 
-      function numFmt(n) {
+      function fmtNum(n) {
         const v = Number(n || 0);
         if (v < 0) return `${Math.abs(v).toLocaleString("en-US")}-`;
         return v.toLocaleString("en-US");
       }
 
-      function tafqeet(raw) {
-        const num = Math.round(Number(raw || 0));
-        if (num === 0) return "صفر ريال يمني فقط لا غير";
-        const neg = num < 0 ? "سالب " : "";
-        let n = Math.abs(num);
-        const ones = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
-        const tens = ["", "عشرة", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
-        const hundreds = ["", "مائة", "مائتان", "ثلاثمائة", "أربعمائة", "خمسمائة", "ستمائة", "سبعمائة", "ثمانمائة", "تسعمائة"];
-
-        function sub1000(x) {
-          x = x % 1000;
-          if (x === 0) return "";
-          const h = Math.floor(x / 100);
-          const rem = x % 100;
-          const out = [];
-          if (h > 0) out.push(hundreds[h]);
-          if (rem > 0) {
-            if (rem < 10) out.push(ones[rem]);
-            else if (rem === 10) out.push("عشرة");
-            else if (rem === 11) out.push("أحد عشر");
-            else if (rem === 12) out.push("اثنا عشر");
-            else if (rem < 20) out.push(`${ones[rem % 10]} عشر`);
-            else {
-              const u = rem % 10;
-              const t = Math.floor(rem / 10);
-              out.push(u > 0 ? `${ones[u]} و${tens[t]}` : tens[t]);
-            }
-          }
-          return out.join(" و");
-        }
-
-        const parts = [];
-        const mil = Math.floor(n / 1000000);
-        n %= 1000000;
-        const tho = Math.floor(n / 1000);
-        const rem = n % 1000;
-
-        if (mil > 0) {
-          if (mil === 1) parts.push("مليون");
-          else if (mil === 2) parts.push("مليونان");
-          else if (mil >= 3 && mil <= 10) parts.push(`${ones[mil]} ملايين`);
-          else parts.push(`${sub1000(mil)} مليون`);
-        }
-        if (tho > 0) {
-          if (tho === 1) parts.push("ألف");
-          else if (tho === 2) parts.push("ألفان");
-          else if (tho >= 3 && tho <= 10) parts.push(`${ones[tho]} آلاف`);
-          else parts.push(`${sub1000(tho)} ألفاً`);
-        }
-        if (rem > 0) parts.push(sub1000(rem));
-
-        return `${neg}${parts.join(" و")} ريال يمني فقط لا غير`;
+      function normalizeEntryType(t) {
+        return t === "سحب" ? "سحب" : "بيع آجل";
       }
 
-      function compute(rows) {
-        let kashf = 0;
-        let withdraw = 0;
-        let bal = 0;
+      function calcTotalsAndRunning(list) {
+        let totalIncome = 0;
+        let totalWithdraw = 0;
+        let running = 0;
 
-        const items = rows.map((r, i) => {
-          const isWd = r.type === "سحب";
-          const amt = Number(r.amount || 0);
-          const cnt = isWd || r.count === "" || r.count == null ? "-" : numFmt(Number(r.count));
-          let saleCell = "-";
-          let wdCell = "-";
+        const rows = list.map((item, idx) => {
+          const entryType = normalizeEntryType(item.type);
+          const amt = Number(item.amount || 0);
 
-          if (isWd) {
-            withdraw += amt;
-            bal -= amt;
-            wdCell = numFmt(amt);
+          if (entryType === "سحب") {
+            totalWithdraw += amt;
+            running -= amt;
           } else {
-            kashf += amt;
-            bal += amt;
-            saleCell = numFmt(amt);
+            totalIncome += amt;
+            running += amt;
           }
 
           return {
-            idx: i + 1,
-            id: r.id,
-            dateStr: fmtDate(r.date),
-            day: r.day,
-            type: isWd ? "سحب" : "بيع آجل",
-            jarba: r.jarba,
-            qat: isWd ? "-" : (r.qat || "روس"),
-            cnt,
-            saleCell,
-            wdCell,
-            notes: r.notes || "-",
-            bal
+            no: idx + 1,
+            id: item.id,
+            dateISO: item.date,
+            dateDisp: fmtDate(item.date),
+            day: item.day,
+            type: entryType,
+            jarba: item.jarba,
+            qatKind: entryType === "سحب" ? "-" : (item.qatKind || "روس ، عوارض"),
+            count: entryType === "سحب" || item.count === "" || item.count == null ? "-" : item.count,
+            bundlePrice: entryType === "سحب" || item.bundlePrice === "" || item.bundlePrice == null ? "-" : item.bundlePrice,
+            amount: amt,
+            details: item.details || "-",
+            notes: item.notes || "-",
+            running
           };
         });
 
-        return { items, kashf, withdraw, finalBal: kashf - withdraw };
+        const netBalance = totalIncome - totalWithdraw;
+        return { rows, totalIncome, totalWithdraw, netBalance };
       }
 
-      function formatStyle3(jarbaName, calc) {
-        const sep = "----------------------------------------";
-        const lines = [
-          sep,
-          "سجل القات — الكشف النصي الرسمي (Style #3)",
-          `اسم الجربه: ${jarbaName}`,
-          `تاريخ الكشف: ${fmtDate(todayISO())}`,
+      function buildStyle3(scopeLabel, calc) {
+        const line = "----------------------------------------";
+        const out = [
+          line,
+          "حسابات الجربه والقات — كشف رسمي (Style #3)",
+          `اسم الجربة: ${scopeLabel}`,
+          `تاريخ الإصدار: ${fmtDate(todayISO())}`,
           "العملة: ريال يمني (ر.ي)",
-          sep
+          line
         ];
 
-        if (!calc.items.length) {
-          lines.push(`لا توجد قيود مسجلة ضمن: ${jarbaName}`);
+        if (!calc.rows.length) {
+          out.push(`لا توجد عمليات مسجلة في: ${scopeLabel}`);
         } else {
-          calc.items.forEach((it) => {
-            lines.push(`قيد رقم: ${it.idx}`);
-            lines.push(`التاريخ: ${it.dateStr}`);
-            lines.push(`اليوم: ${it.day}`);
-            lines.push(`النوع: ${it.type}`);
-            lines.push(`اسم الجربه: ${it.jarba}`);
-            if (it.type === "بيع آجل") {
-              lines.push(`نوع القات: ${it.qat}`);
-              lines.push(`العدد: ${it.cnt}`);
-              lines.push(`سعر الربطه: ${it.saleCell}`);
-            } else {
-              lines.push(`سحب: ${it.wdCell}`);
+          calc.rows.forEach((r) => {
+            out.push(`عملية رقم: ${r.no}`);
+            out.push(`التاريخ: ${r.dateDisp}`);
+            out.push(`اليوم: ${r.day}`);
+            out.push(`نوع العملية: ${r.type}`);
+            out.push(`اسم الجربة: ${r.jarba}`);
+            if (r.type === "بيع آجل") {
+              out.push(`نوع القات: ${r.qatKind}`);
+              if (r.count !== "-") out.push(`العدد: ${r.count}`);
+              if (r.bundlePrice !== "-") out.push(`سعر الربطة: ${fmtNum(r.bundlePrice)} ر.ي`);
             }
-            if (it.notes !== "-") lines.push(`ملاحظات: ${it.notes}`);
-            lines.push(`الرصيد: ${numFmt(it.bal)}`);
-            lines.push(sep);
+            out.push(`المبلغ: ${fmtNum(r.amount)} ر.ي`);
+            out.push(`البيان: ${r.details}`);
+            if (r.notes !== "-") out.push(`ملاحظات: ${r.notes}`);
+            out.push(`الرصيد: ${fmtNum(r.running)} ر.ي`);
+            out.push(line);
           });
         }
 
-        lines.push(`إجمالي الكشف: ${numFmt(calc.kashf)}`);
-        lines.push(`إجمالي السحب: ${numFmt(calc.withdraw)}`);
-        lines.push(`الرصيد النهائي: ${numFmt(calc.finalBal)}`);
-        lines.push(`التفقيط: ${tafqeet(calc.finalBal)}`);
-        lines.push("جميع المبالغ بالريال اليمني");
-        lines.push(sep);
-        return lines.join("\n");
+        out.push(`إجمالي الدخل: ${fmtNum(calc.totalIncome)} ر.ي`);
+        out.push(`إجمالي السحب: ${fmtNum(calc.totalWithdraw)} ر.ي`);
+        out.push(`صافي الرصيد: ${fmtNum(calc.netBalance)} ر.ي`);
+        out.push(line);
+        return out.join("\n");
       }
 
-      function renderAll() {
+      function applyTabs() {
+        document.querySelectorAll("#bottomBar .b-nav").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-tab") === currentTab);
+        });
+
+        const isSettings = currentTab === "settings";
+        const isReports = currentTab === "reports";
+        const isAccounts = currentTab === "accounts";
+
+        document.getElementById("settingsCard").classList.toggle("hidden", !isSettings);
+        document.getElementById("jarbaSelectorCard").classList.toggle("hidden", isSettings || isReports);
+        document.getElementById("summaryCardsGrid").classList.toggle("hidden", isSettings || isReports);
+        document.getElementById("addEntryCard").classList.toggle("hidden", isSettings || isReports || isAccounts);
+        document.getElementById("recordsCard").classList.toggle("hidden", isSettings || isReports);
+        document.getElementById("style3Card").classList.toggle("hidden", isSettings);
+      }
+
+      function render() {
         syncDay(false);
-        syncMode();
+        syncFormByType();
 
-        const all = loadAll();
-        const set = new Set();
-        all.forEach((r) => {
-          const n = String(r.jarba || "").trim();
-          if (n) set.add(n);
+        const all = loadOps();
+        const jarbaSet = new Set();
+        all.forEach((op) => {
+          const j = String(op.jarba || "").trim();
+          if (j) jarbaSet.add(j);
         });
-        const list = ["الكل", ...Array.from(set)];
-        if (!list.includes(currentJarba)) currentJarba = "الكل";
+        const jarbas = ["الكل", ...Array.from(jarbaSet)];
+        if (!jarbas.includes(selectedJarba)) selectedJarba = "الكل";
 
-        document.getElementById("headerJarbaBadge").textContent = `الجربة: ${currentJarba}`;
-        document.getElementById("ledgerTitle").textContent = currentJarba === "الكل"
-          ? "جدول السجل والرصيد التراكمي — الكل"
-          : `جدول السجل والرصيد التراكمي — ${currentJarba}`;
-        document.getElementById("summaryHdr").textContent = currentJarba === "الكل"
-          ? "الإجماليات والتفقيط — الكل"
-          : `الإجماليات والتفقيط — ${currentJarba}`;
-
-        const chips = document.getElementById("jarbaChips");
-        chips.innerHTML = "";
-        list.forEach((name) => {
-          const countForName = name === "الكل"
-            ? all.length
-            : all.filter((x) => String(x.jarba || "").trim() === name).length;
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "j-chip" + (currentJarba === name ? " active" : "");
-          b.setAttribute("data-jarba", name);
-          b.textContent = `${name} (${countForName})`;
-          chips.appendChild(b);
+        const chipsRow = document.getElementById("jarbaChipsRow");
+        chipsRow.innerHTML = "";
+        jarbas.forEach((name, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isActive = selectedJarba === name;
+          btn.className = (idx === 0 ? "chip-all" : "chip-item") + (isActive ? " active" : "");
+          btn.setAttribute("data-pick-j", name);
+          btn.textContent = name;
+          chipsRow.appendChild(btn);
         });
 
-        const dl = document.getElementById("jarbaList");
+        const dl = document.getElementById("jarbaDatalist");
         dl.innerHTML = "";
-        Array.from(set).forEach((name) => {
-          const opt = document.createElement("option");
-          opt.value = name;
-          dl.appendChild(opt);
+        Array.from(jarbaSet).forEach((name) => {
+          const o = document.createElement("option");
+          o.value = name;
+          dl.appendChild(o);
         });
 
-        const scoped = currentJarba === "الكل"
+        const scoped = selectedJarba === "الكل"
           ? all
-          : all.filter((r) => String(r.jarba || "").trim() === currentJarba);
+          : all.filter((op) => String(op.jarba || "").trim() === selectedJarba);
 
-        const calc = compute(scoped);
-        const body = document.getElementById("ledgerBody");
-        body.innerHTML = "";
+        const calc = calcTotalsAndRunning(scoped);
+        document.getElementById("sumIncomeTxt").textContent = `${fmtNum(calc.totalIncome)} ر.ي`;
+        document.getElementById("sumWithdrawTxt").textContent = `${fmtNum(calc.totalWithdraw)} ر.ي`;
+        document.getElementById("sumNetTxt").textContent = `${fmtNum(calc.netBalance)} ر.ي`;
 
-        if (!calc.items.length) {
-          body.innerHTML = `<tr><td colspan="9" style="color:#6c7a89;padding:16px;">لا توجد قيود مسجلة</td></tr>`;
+        const scopeLabel = selectedJarba === "الكل" ? "الكل" : selectedJarba;
+        document.getElementById("recordsHeading").textContent = `سجل العمليات والرصيد التراكمي — ${scopeLabel}`;
+
+        const tbody = document.getElementById("recordsTbody");
+        tbody.innerHTML = "";
+
+        if (!calc.rows.length) {
+          tbody.innerHTML = `<tr><td colspan="9" style="color:#6c7a89;padding:16px;">لا توجد عمليات مسجلة</td></tr>`;
         } else {
-          calc.items.forEach((it) => {
-            const isSale = it.type === "بيع آجل";
+          calc.rows.forEach((r) => {
+            const isWd = r.type === "سحب";
+            const badge = isWd
+              ? `<span class="pill-wd">سحب</span>`
+              : `<span class="pill-sale">بيع آجل</span>`;
+            const qtyCombo = (r.count !== "-" || r.bundlePrice !== "-")
+              ? `${r.count} × ${fmtNum(r.bundlePrice)}`
+              : "-";
+
             const tr = document.createElement("tr");
             tr.innerHTML = `
-              <td>${it.dateStr}</td>
-              <td>${it.day}</td>
-              <td>${it.type}</td>
-              <td>${it.qat}</td>
-              <td>${it.cnt}</td>
-              <td class="${isSale ? "col-sale-green" : ""}">${it.saleCell}</td>
-              <td class="${!isSale ? "col-withdraw-pink" : ""}">${it.wdCell}</td>
-              <td><strong>${numFmt(it.bal)}</strong></td>
-              <td><button type="button" class="btn-danger" data-del="${it.id}">حذف</button></td>
+              <td>${r.dateDisp}<br/><small style="color:#666;">${r.day}</small></td>
+              <td><strong>${r.jarba}</strong></td>
+              <td>${badge}</td>
+              <td>${r.qatKind}</td>
+              <td>${qtyCombo}</td>
+              <td>${r.details}</td>
+              <td><strong>${fmtNum(r.amount)}</strong></td>
+              <td><strong>${fmtNum(r.running)}</strong></td>
+              <td><button type="button" class="btn-del" data-rm="${r.id}">حذف</button></td>
             `;
-            body.appendChild(tr);
+            tbody.appendChild(tr);
           });
         }
 
-        document.getElementById("topKashf").textContent = numFmt(calc.kashf);
-        document.getElementById("topWithdraw").textContent = numFmt(calc.withdraw);
-        document.getElementById("topFinal").textContent = numFmt(calc.finalBal);
-
-        document.getElementById("sumKashf").textContent = numFmt(calc.kashf);
-        document.getElementById("sumWithdraw").textContent = numFmt(calc.withdraw);
-        document.getElementById("sumFinal").textContent = numFmt(calc.finalBal);
-        document.getElementById("tafqeetText").textContent = tafqeet(calc.finalBal);
-
-        document.getElementById("style3Output").textContent = formatStyle3(currentJarba, calc);
+        document.getElementById("style3Box").textContent = buildStyle3(scopeLabel, calc);
+        applyTabs();
       }
 
-      document.getElementById("fDate").addEventListener("change", function () {
-        document.getElementById("fDay").dataset.manual = "";
+      document.getElementById("opDate").addEventListener("change", function () {
+        document.getElementById("opDay").dataset.manual = "";
         syncDay(true);
       });
-      document.getElementById("fDay").addEventListener("change", function () {
+      document.getElementById("opDay").addEventListener("change", function () {
         this.dataset.manual = "1";
       });
-      document.getElementById("fType").addEventListener("change", syncMode);
+      document.getElementById("opType").addEventListener("change", function () {
+        syncFormByType();
+        autoCalcAmount();
+      });
+      document.getElementById("opCount").addEventListener("input", autoCalcAmount);
+      document.getElementById("opBundlePrice").addEventListener("input", autoCalcAmount);
 
       document.getElementById("entryForm").addEventListener("submit", function (e) {
         e.preventDefault();
-        const date = document.getElementById("fDate").value || todayISO();
-        const day = document.getElementById("fDay").value || dayFromISO(date);
-        const type = document.getElementById("fType").value;
-        const jarba = document.getElementById("fJarba").value.trim();
+        const date = document.getElementById("opDate").value || todayISO();
+        const day = document.getElementById("opDay").value || dayFromDate(date);
+        const rawType = document.getElementById("opType").value;
+        const type = normalizeEntryType(rawType);
+        const jarba = document.getElementById("opJarba").value.trim();
         const isWd = type === "سحب";
-        const qat = isWd ? "" : document.getElementById("fQat").value;
-        const cntRaw = isWd ? "" : document.getElementById("fCount").value;
-        const count = cntRaw !== "" ? parseFloat(cntRaw) : "";
-        const amount = parseFloat(document.getElementById("fAmount").value);
-        const notes = document.getElementById("fNotes").value.trim();
+        const qatKind = isWd ? "" : document.getElementById("opQatKind").value;
+        const cRaw = isWd ? "" : document.getElementById("opCount").value;
+        const pRaw = isWd ? "" : document.getElementById("opBundlePrice").value;
+        const count = cRaw !== "" ? parseFloat(cRaw) : "";
+        const bundlePrice = pRaw !== "" ? parseFloat(pRaw) : "";
+        const amount = parseFloat(document.getElementById("opAmount").value);
+        const details = document.getElementById("opDetails").value.trim();
+        const notes = document.getElementById("opNotes").value.trim();
 
         if (!jarba) {
-          showToast(isWd ? "يرجى تحديد الجربة (كشف اي جربة مطلوب)" : "يرجى إدخال اسم الجربه");
+          toast(isWd ? "يرجى تحديد الجربة (كشف اي جربة مطلوب)" : "يرجى إدخال اسم الجربة");
           return;
         }
         if (isNaN(amount) || amount <= 0) {
-          showToast("يرجى إدخال مبلغ صحيح أكبر من صفر");
+          toast("يرجى إدخال مبلغ صحيح أكبر من صفر");
           return;
         }
 
-        const arr = loadAll();
-        arr.push({
+        const list = loadOps();
+        list.push({
           id: Date.now().toString() + "_" + Math.random().toString(36).slice(2, 6),
-          date, day, type, jarba, qat, count, amount, notes
+          date, day, type, jarba, qatKind, count, bundlePrice, amount, details, notes
         });
-        saveAll(arr);
-        currentJarba = jarba;
+        saveOps(list);
 
-        document.getElementById("fCount").value = "";
-        document.getElementById("fAmount").value = "";
-        document.getElementById("fNotes").value = "";
-        renderAll();
-        showToast(`تم حفظ قيد (${type}) لجربة: ${jarba}`);
+        selectedJarba = jarba;
+        document.getElementById("opCount").value = "";
+        document.getElementById("opBundlePrice").value = "";
+        document.getElementById("opAmount").value = "";
+        document.getElementById("opDetails").value = "";
+        document.getElementById("opNotes").value = "";
+        render();
+        toast(`تم حفظ العملية (${type}) في جربة: ${jarba}`);
       });
 
       document.addEventListener("click", function (e) {
-        const chip = e.target.closest("[data-jarba]");
-        if (chip) {
-          currentJarba = chip.getAttribute("data-jarba");
-          renderAll();
+        const jBtn = e.target.closest("[data-pick-j]");
+        if (jBtn) {
+          selectedJarba = jBtn.getAttribute("data-pick-j");
+          render();
           return;
         }
-        const del = e.target.closest("[data-del]");
-        if (del) {
-          const id = del.getAttribute("data-del");
-          saveAll(loadAll().filter((x) => x.id !== id));
-          renderAll();
-          showToast("تم حذف القيد");
+
+        const rmBtn = e.target.closest("[data-rm]");
+        if (rmBtn) {
+          const id = rmBtn.getAttribute("data-rm");
+          saveOps(loadOps().filter((x) => x.id !== id));
+          render();
+          toast("تم حذف العملية");
           return;
         }
-        if (e.target.closest("#resetFormBtn")) {
+
+        if (e.target.closest("#clearFormBtn")) {
           document.getElementById("entryForm").reset();
-          document.getElementById("fDay").dataset.manual = "";
-          document.getElementById("fDate").value = todayISO();
+          document.getElementById("opDay").dataset.manual = "";
+          document.getElementById("opDate").value = todayISO();
           syncDay(true);
-          syncMode();
-          showToast("تم تفريغ الحقول");
+          syncFormByType();
+          toast("تم تفريغ الحقول");
           return;
         }
-        if (e.target.closest("#clearAllBtn")) {
-          saveAll([]);
-          currentJarba = "الكل";
-          renderAll();
-          showToast("تم مسح جميع القيود");
+
+        const tabBtn = e.target.closest("[data-tab]");
+        if (tabBtn) {
+          const t = tabBtn.getAttribute("data-tab");
+          if (t === "add") {
+            currentTab = "home";
+            render();
+            document.getElementById("addEntryCard").scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            currentTab = t;
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
           return;
         }
+
+        if (e.target.closest("#topHomeBtn")) {
+          currentTab = "home";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        if (e.target.closest("#topSettingsBtn")) {
+          currentTab = currentTab === "settings" ? "home" : "settings";
+          render();
+          return;
+        }
+
+        if (e.target.closest("#wipeAllBtn")) {
+          saveOps([]);
+          selectedJarba = "الكل";
+          render();
+          toast("تم مسح جميع العمليات");
+          return;
+        }
+
         if (e.target.closest("#copyStyle3Btn")) {
-          const txt = document.getElementById("style3Output").textContent;
+          const txt = document.getElementById("style3Box").textContent;
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(() => showToast("تم نسخ الكشف (Style #3)")).catch(() => copyFb(txt));
+            navigator.clipboard.writeText(txt).then(() => toast("تم نسخ الكشف (Style #3)")).catch(() => copyFb(txt));
           } else copyFb(txt);
           return;
         }
+
         if (e.target.closest("#waStyle3Btn")) {
-          const txt = document.getElementById("style3Output").textContent;
+          const txt = document.getElementById("style3Box").textContent;
           window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
         }
       });
@@ -902,12 +1030,13 @@
         ta.value = txt;
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand("copy"); showToast("تم نسخ الكشف (Style #3)"); } catch (_) { showToast("تعذر النسخ"); }
+        try { document.execCommand("copy"); toast("تم نسخ الكشف (Style #3)"); } catch (_) { toast("تعذر النسخ"); }
         document.body.removeChild(ta);
       }
 
-      renderAll();
+      render();
     })();
   </script>
 </body>
 </html>
+ 
