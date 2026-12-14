@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حسابات الجربه والقات</title>
+  <title>سجل القات</title>
   <style>
     :root {
       --navy: #0a2342;
@@ -50,7 +50,7 @@
     }
     .header-left h1 {
       margin: 0;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: bold;
     }
     .icon-btn {
@@ -122,27 +122,29 @@
       border-color: var(--navy);
     }
 
-    .kpi-3-grid {
+    /* 3 بطاقات ملخص في سطر واحد */
+    .kpi-3-row {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-bottom: 14px;
     }
     .kpi-box {
       background: var(--card);
       border-radius: 14px;
-      padding: 14px 12px;
+      padding: 12px 8px;
       text-align: center;
       border: 1.5px solid var(--border);
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      min-width: 0;
     }
-    .kpi-box.income-k { border-color: #8fd1a6; background: #fcfffd; }
+    .kpi-box.kashf-k { border-color: #8fd1a6; background: #fcfffd; }
     .kpi-box.withdraw-k { border-color: #f3c669; background: #fffdf8; }
     .kpi-box.net-k { border-color: #7ea6e0; background: #f9fbff; }
 
-    .kpi-ico { font-size: 22px; margin-bottom: 6px; }
-    .kpi-title { font-size: 14px; color: var(--text); font-weight: bold; margin-bottom: 6px; }
-    .kpi-amount { font-size: 16px; font-weight: bold; direction: ltr; display: inline-block; }
+    .kpi-ico { font-size: 20px; margin-bottom: 4px; }
+    .kpi-title { font-size: 12.5px; color: var(--text); font-weight: bold; margin-bottom: 5px; }
+    .kpi-amount { font-size: 13.5px; font-weight: bold; direction: ltr; display: inline-block; word-break: break-word; }
     .c-green { color: var(--green); }
     .c-amber { color: var(--amber); }
     .c-blue { color: var(--blue); }
@@ -406,7 +408,7 @@
   <header class="top-header">
     <div class="header-left">
       <button type="button" class="icon-btn" id="topHomeBtn" title="الرئيسية">🏠</button>
-      <h1>حسابات الجربه والقات</h1>
+      <h1>سجل القات</h1>
     </div>
     <button type="button" class="icon-btn" id="topSettingsBtn" title="الإعدادات">⚙️</button>
   </header>
@@ -418,12 +420,12 @@
       <div class="chips-row" id="jarbaChipsRow"></div>
     </section>
 
-    <!-- 3 بطاقات الملخص -->
-    <section class="kpi-3-grid" id="summaryCardsGrid">
-      <div class="kpi-box income-k">
+    <!-- 3 بطاقات ملخص في سطر واحد -->
+    <section class="kpi-3-row" id="summaryCardsGrid">
+      <div class="kpi-box kashf-k">
         <div class="kpi-ico">👷</div>
-        <div class="kpi-title">إجمالي الدخل</div>
-        <div class="kpi-amount c-green" id="sumIncomeTxt">0 ر.ي</div>
+        <div class="kpi-title">إجمالي الكشف</div>
+        <div class="kpi-amount c-green" id="sumKashfTxt">0 ر.ي</div>
       </div>
       <div class="kpi-box withdraw-k">
         <div class="kpi-ico">💸</div>
@@ -468,7 +470,6 @@
             <select id="opType" class="type-highlight">
               <option value="بيع آجل">بيع آجل</option>
               <option value="سحب">سحب</option>
-              <option value="بيع آجل ، سحب">بيع آجل ، سحب</option>
             </select>
           </div>
 
@@ -481,7 +482,6 @@
           <div class="field">
             <label for="opQatKind"><span>🌱</span> <span>نوع القات</span></label>
             <select id="opQatKind">
-              <option value="روس ، عوارض">روس ، عوارض</option>
               <option value="روس">روس</option>
               <option value="عوارض">عوارض</option>
             </select>
@@ -603,7 +603,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "qat_jarba_sale_withdraw_v1";
+      const STORAGE_KEY = "sijil_al_qat_v2";
       const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
       let memData = [];
       let selectedJarba = "الكل";
@@ -651,9 +651,7 @@
       }
 
       function syncFormByType() {
-        const rawType = document.getElementById("opType").value;
-        const isWithdraw = rawType === "سحب";
-
+        const isWithdraw = document.getElementById("opType").value === "سحب";
         const jarbaLbl = document.getElementById("opJarbaLbl");
         const jarbaInp = document.getElementById("opJarba");
         const qatSel = document.getElementById("opQatKind");
@@ -715,8 +713,12 @@
         return t === "سحب" ? "سحب" : "بيع آجل";
       }
 
+      function normalizeQatKind(q) {
+        return q === "عوارض" ? "عوارض" : "روس";
+      }
+
       function calcTotalsAndRunning(list) {
-        let totalIncome = 0;
+        let totalKashf = 0;
         let totalWithdraw = 0;
         let running = 0;
 
@@ -728,7 +730,7 @@
             totalWithdraw += amt;
             running -= amt;
           } else {
-            totalIncome += amt;
+            totalKashf += amt;
             running += amt;
           }
 
@@ -740,7 +742,7 @@
             day: item.day,
             type: entryType,
             jarba: item.jarba,
-            qatKind: entryType === "سحب" ? "-" : (item.qatKind || "روس ، عوارض"),
+            qatKind: entryType === "سحب" ? "-" : normalizeQatKind(item.qatKind),
             count: entryType === "سحب" || item.count === "" || item.count == null ? "-" : item.count,
             bundlePrice: entryType === "سحب" || item.bundlePrice === "" || item.bundlePrice == null ? "-" : item.bundlePrice,
             amount: amt,
@@ -750,15 +752,15 @@
           };
         });
 
-        const netBalance = totalIncome - totalWithdraw;
-        return { rows, totalIncome, totalWithdraw, netBalance };
+        const netBalance = totalKashf - totalWithdraw;
+        return { rows, totalKashf, totalWithdraw, netBalance };
       }
 
       function buildStyle3(scopeLabel, calc) {
         const line = "----------------------------------------";
         const out = [
           line,
-          "حسابات الجربه والقات — كشف رسمي (Style #3)",
+          "سجل القات — كشف رسمي (Style #3)",
           `اسم الجربة: ${scopeLabel}`,
           `تاريخ الإصدار: ${fmtDate(todayISO())}`,
           "العملة: ريال يمني (ر.ي)",
@@ -787,7 +789,7 @@
           });
         }
 
-        out.push(`إجمالي الدخل: ${fmtNum(calc.totalIncome)} ر.ي`);
+        out.push(`إجمالي الكشف: ${fmtNum(calc.totalKashf)} ر.ي`);
         out.push(`إجمالي السحب: ${fmtNum(calc.totalWithdraw)} ر.ي`);
         out.push(`صافي الرصيد: ${fmtNum(calc.netBalance)} ر.ي`);
         out.push(line);
@@ -849,7 +851,7 @@
           : all.filter((op) => String(op.jarba || "").trim() === selectedJarba);
 
         const calc = calcTotalsAndRunning(scoped);
-        document.getElementById("sumIncomeTxt").textContent = `${fmtNum(calc.totalIncome)} ر.ي`;
+        document.getElementById("sumKashfTxt").textContent = `${fmtNum(calc.totalKashf)} ر.ي`;
         document.getElementById("sumWithdrawTxt").textContent = `${fmtNum(calc.totalWithdraw)} ر.ي`;
         document.getElementById("sumNetTxt").textContent = `${fmtNum(calc.netBalance)} ر.ي`;
 
@@ -909,11 +911,10 @@
         e.preventDefault();
         const date = document.getElementById("opDate").value || todayISO();
         const day = document.getElementById("opDay").value || dayFromDate(date);
-        const rawType = document.getElementById("opType").value;
-        const type = normalizeEntryType(rawType);
+        const type = normalizeEntryType(document.getElementById("opType").value);
         const jarba = document.getElementById("opJarba").value.trim();
         const isWd = type === "سحب";
-        const qatKind = isWd ? "" : document.getElementById("opQatKind").value;
+        const qatKind = isWd ? "" : normalizeQatKind(document.getElementById("opQatKind").value);
         const cRaw = isWd ? "" : document.getElementById("opCount").value;
         const pRaw = isWd ? "" : document.getElementById("opBundlePrice").value;
         const count = cRaw !== "" ? parseFloat(cRaw) : "";
@@ -1039,4 +1040,3 @@
   </script>
 </body>
 </html>
- 
