@@ -1,5 +1,5 @@
 {
-  "appId": "com.yemen.qat.jarba.accounts",
-  "appName": "حسابات الجربه والقات",
+  "appId": "com.yemen.sijil.qat.ledger.app",
+  "appName": "سجل القات",
   "webDir": "www"
 }
