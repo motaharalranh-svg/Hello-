@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سجل القات - كشف</title>
+  <title>كشف حساب اللقاط والغلسه</title>
   <style>
     :root {
       --navy: #0a2342;
@@ -13,8 +13,8 @@
       --card: #ffffff;
       --green: #1b6b3a;
       --green-bg: #eaf6ee;
-      --amber: #b26a00;
-      --amber-bg: #fff6e5;
+      --red: #b71c1c;
+      --red-bg: #fdecec;
       --blue: #0d47a1;
       --text: #16202a;
       --muted: #5c6b7a;
@@ -44,7 +44,7 @@
       box-shadow: 0 3px 10px rgba(10, 35, 66, 0.22);
     }
     .header-left { display: flex; align-items: center; gap: 10px; }
-    .header-left h1 { margin: 0; font-size: 18px; font-weight: bold; }
+    .header-left h1 { margin: 0; font-size: 17px; font-weight: bold; }
     .icon-btn {
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(212, 175, 55, 0.5);
@@ -62,45 +62,62 @@
 
     .container { max-width: 780px; margin: 12px auto; padding: 0 12px; }
 
-    .kashf-card {
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--navy);
+      background: #fff;
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 14px;
+      overflow: hidden;
       margin-bottom: 12px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
-    .kashf-label {
-      font-size: 14px;
-      font-weight: bold;
-      color: var(--text);
-      margin-bottom: 10px;
-      display: block;
-    }
-    .chips-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip-all {
+    .card-hdr {
       background: var(--navy);
       color: #fff;
-      border: 1px solid var(--navy);
-      padding: 8px 20px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      width: auto;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .chip-item {
+    .card-hdr h2 { margin: 0; font-size: 15px; font-weight: bold; }
+    .card-body { padding: 14px; }
+
+    .chips-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
       background: #f5f8fb;
       color: var(--text);
-      border: 1px solid #cbd5e1;
-      padding: 8px 16px;
-      border-radius: 999px;
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
       width: auto;
     }
-    .chip-item.active {
+    .chip.active {
       background: var(--navy);
       color: #fff;
       border-color: var(--navy);
@@ -110,115 +127,90 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .kpi-box {
       background: var(--card);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 12px 8px;
       text-align: center;
       border: 1.5px solid var(--border);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
       min-width: 0;
     }
-    .kpi-box.kashf-k { border-color: #8fd1a6; background: #fcfffd; }
-    .kpi-box.withdraw-k { border-color: #f3c669; background: #fffdf8; }
-    .kpi-box.net-k { border-color: #7ea6e0; background: #f9fbff; }
-
-    .kpi-ico { font-size: 20px; margin-bottom: 4px; }
-    .kpi-title { font-size: 12.5px; color: var(--text); font-weight: bold; margin-bottom: 5px; }
-    .kpi-amount { font-size: 13.5px; font-weight: bold; direction: ltr; display: inline-block; word-break: break-word; }
+    .kpi-title { font-size: 12.5px; color: var(--muted); font-weight: bold; margin-bottom: 5px; }
+    .kpi-val { font-size: 14px; font-weight: bold; direction: ltr; display: inline-block; }
     .c-green { color: var(--green); }
-    .c-amber { color: var(--amber); }
+    .c-red { color: var(--red); }
     .c-blue { color: var(--blue); }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .card-hdr {
-      background: var(--navy);
-      color: #fff;
-      padding: 11px 14px;
-      border-bottom: 2px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .card-hdr h2 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .card-body { padding: 14px; }
-
-    .field { margin-bottom: 12px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 11px; position: relative; }
     .field label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
+      display: block;
+      font-size: 12.5px;
       font-weight: bold;
       color: var(--text);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
     input, select, button {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid #cbd5e1;
       font-size: 14px;
       background: #fff;
       color: var(--text);
     }
-    select.type-highlight {
+    select.status-highlight {
       border: 2px solid var(--gold);
-      background: #fffdf7;
       font-weight: bold;
     }
-    input:disabled, select:disabled {
-      background: #eef2f6;
-      color: #8c9aa9;
-      cursor: not-allowed;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--navy);
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
-    }
 
-    .form-btns { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; margin-top: 16px; }
-    .btn-save-green {
+    /* قائمة خيارات منسدلة سريعة عند النقر على المربع */
+    .suggest-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1.5px solid var(--navy);
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(10, 35, 66, 0.16);
+      max-height: 185px;
+      overflow-y: auto;
+      z-index: 60;
+      margin-top: 3px;
+    }
+    .suggest-item {
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-weight: bold;
+      cursor: pointer;
+      border-bottom: 1px solid #eef2f6;
+      text-align: right;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover { background: #eef4fb; color: var(--navy); }
+
+    .form-btns {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn-save {
       background: var(--green);
       color: #fff;
       border: none;
       font-weight: bold;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
     }
-    .btn-reset-gray {
+    .btn-clear {
       background: #f1f3f6;
       color: var(--text);
       border: 1px solid #cfd8e3;
       font-weight: bold;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
     }
     .btn-tool {
       background: #eef3f9;
@@ -227,26 +219,47 @@
       font-weight: bold;
       cursor: pointer;
     }
-    .btn-del {
-      background: #fdecec;
-      color: #b71c1c;
-      border: 1px solid #f2bcbc;
-      padding: 5px 10px;
+
+    .act-wrap {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-settle {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #8fd1a6;
+      padding: 5px 9px;
       width: auto;
-      font-size: 12px;
+      font-size: 11.5px;
+      border-radius: 7px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-del {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #f2bcbc;
+      padding: 5px 9px;
+      width: auto;
+      font-size: 11.5px;
       border-radius: 7px;
       font-weight: bold;
       cursor: pointer;
     }
 
+    .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
     .tbl-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 640px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 650px; }
     th, td { border-bottom: 1px solid var(--border); padding: 9px 7px; text-align: center; }
     th { background: #f5f8fb; color: var(--muted); font-weight: bold; }
-    .pill-sale { background: var(--green-bg); color: var(--green); padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 11.5px; display: inline-block; }
-    .pill-wd { background: var(--amber-bg); color: var(--amber); padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 11.5px; display: inline-block; }
 
-    .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .badge-paid { background: var(--green-bg); color: var(--green); padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 11.5px; }
+    .badge-unpaid { background: var(--red-bg); color: var(--red); padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 11.5px; }
+
     pre.statement-pre {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -276,7 +289,6 @@
       align-items: center;
       padding: 6px 4px;
       z-index: 40;
-      box-shadow: 0 -3px 12px rgba(10, 35, 66, 0.25);
     }
     .b-nav {
       background: transparent;
@@ -320,7 +332,6 @@
       justify-content: center;
       font-size: 26px;
       font-weight: bold;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
     }
 
     .toast {
@@ -347,52 +358,70 @@
   <header class="top-header">
     <div class="header-left">
       <button type="button" class="icon-btn" id="topHomeBtn" title="الرئيسية">🏠</button>
-      <h1>سجل القات - كشف</h1>
+      <h1>كشف حساب اللقاط والغلسه</h1>
     </div>
     <button type="button" class="icon-btn" id="topSettingsBtn" title="الإعدادات">⚙️</button>
   </header>
 
   <main class="container">
-    <!-- شريط اختيار الكشف -->
-    <section class="kashf-card" id="kashfSelectorCard">
-      <span class="kashf-label">اختر كشف لعرض حسابه المستقل:</span>
-      <div class="chips-row" id="kashfChipsRow"></div>
+    <section class="mode-switch" id="modeSwitchBar">
+      <button type="button" class="mode-btn active" data-mode="لقاط">حساب لقاط</button>
+      <button type="button" class="mode-btn" data-mode="غلسه">حساب غلسه</button>
     </section>
 
-    <!-- 3 بطاقات ملخص في سطر واحد -->
-    <section class="kpi-3-row" id="summaryCardsGrid">
-      <div class="kpi-box kashf-k">
-        <div class="kpi-ico">👷</div>
-        <div class="kpi-title">إجمالي الكشف</div>
-        <div class="kpi-amount c-green" id="sumKashfTxt">0 ر.ي</div>
-      </div>
-      <div class="kpi-box withdraw-k">
-        <div class="kpi-ico">💸</div>
-        <div class="kpi-title">إجمالي السحب</div>
-        <div class="kpi-amount c-amber" id="sumWithdrawTxt">0 ر.ي</div>
-      </div>
-      <div class="kpi-box net-k">
-        <div class="kpi-ico">👛</div>
-        <div class="kpi-title">صافي الرصيد</div>
-        <div class="kpi-amount c-blue" id="sumNetTxt">0 ر.ي</div>
+    <section class="card" id="personSelectorCard">
+      <div class="card-body">
+        <div class="field" style="margin-bottom:8px;">
+          <label>اختر الاسم لعرض حسابه المستقل:</label>
+        </div>
+        <div class="chips-row" id="personChips"></div>
       </div>
     </section>
 
-    <!-- نموذج إضافة عملية جديدة -->
-    <section class="card" id="addEntryCard">
+    <section class="kpi-3-row" id="kpiRow">
+      <div class="kpi-box">
+        <div class="kpi-title">محاسب</div>
+        <div class="kpi-val c-green" id="kpiPaid">0 ر.ي</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-title">غير محاسب</div>
+        <div class="kpi-val c-red" id="kpiUnpaid">0 ر.ي</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-title">المتبقي له</div>
+        <div class="kpi-val c-blue" id="kpiRemaining">0 ر.ي</div>
+      </div>
+    </section>
+
+    <section class="card" id="entryFormCard">
       <div class="card-hdr">
-        <h2><span>📋</span> <span>إضافة عملية جديدة</span></h2>
+        <h2 id="formHeading">إضافة قيد جديد — حساب لقاط</h2>
       </div>
       <div class="card-body">
-        <form id="entryForm">
-          <div class="field two-col">
-            <div>
-              <label for="opDate"><span>📅</span> <span>التاريخ</span></label>
-              <input type="date" id="opDate" required />
+        <form id="entryForm" autocomplete="off">
+          <div class="two-col">
+            <div class="field">
+              <label for="personName">الاسم</label>
+              <input type="text" id="personName" placeholder="اكتب أو اختر الاسم" required />
+              <div class="suggest-menu hidden" id="nameSuggestMenu"></div>
             </div>
-            <div>
-              <label for="opDay"><span>🗓️</span> <span>اليوم</span></label>
-              <select id="opDay" required>
+            <div class="field">
+              <label for="entryStatus">الحالة</label>
+              <select id="entryStatus" class="status-highlight">
+                <option value="غير محاسب">غير محاسب</option>
+                <option value="محاسب">محاسب</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <label for="entryDate">التاريخ</label>
+              <input type="date" id="entryDate" required />
+            </div>
+            <div class="field">
+              <label for="entryDay">اليوم</label>
+              <select id="entryDay" required>
                 <option value="السبت">السبت</option>
                 <option value="الأحد">الأحد</option>
                 <option value="الإثنين">الإثنين</option>
@@ -404,90 +433,60 @@
             </div>
           </div>
 
-          <div class="field">
-            <label for="opType"><span>⇄</span> <span>نوع العملية</span></label>
-            <select id="opType" class="type-highlight">
-              <option value="بيع آجل">بيع آجل</option>
-              <option value="سحب">سحب</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="opKashf" id="opKashfLbl"><span>🌿</span> <span>كشف</span></label>
-            <input type="text" id="opKashf" list="kashfDatalist" placeholder="اكتب ما تريد في الكشف" required />
-            <datalist id="kashfDatalist"></datalist>
-          </div>
-
-          <div class="field">
-            <label for="opQatKind"><span>🌱</span> <span>نوع القات</span></label>
-            <select id="opQatKind">
-              <option value="روس">روس</option>
-              <option value="عوارض">عوارض</option>
-            </select>
-          </div>
-
-          <div class="field two-col">
-            <div>
-              <label for="opCount"><span>🔢</span> <span>العدد</span></label>
-              <input type="number" id="opCount" placeholder="0" min="0" step="any" />
+          <div class="two-col">
+            <div class="field">
+              <label for="entryTime" id="timeLabel">الوقت (اللقاط)</label>
+              <select id="entryTime" required>
+                <option value="الصباح">الصباح</option>
+                <option value="الليل">الليل</option>
+              </select>
             </div>
-            <div>
-              <label for="opBundlePrice"><span>🏷️</span> <span>سعر الربطة</span></label>
-              <input type="number" id="opBundlePrice" placeholder="0" min="0" step="any" />
+            <div class="field">
+              <label for="entryAmount">المبلغ بالريال اليمني</label>
+              <input type="number" id="entryAmount" placeholder="0" min="1" step="any" required />
+              <div class="suggest-menu hidden" id="amountSuggestMenu"></div>
             </div>
           </div>
 
           <div class="field">
-            <label for="opAmount" id="opAmountLbl"><span>💰</span> <span>المبلغ (ريال يمني)</span></label>
-            <input type="number" id="opAmount" placeholder="0" min="0.01" step="any" required />
-          </div>
-
-          <div class="field">
-            <label for="opDetails"><span>📄</span> <span>البيان</span></label>
-            <input type="text" id="opDetails" placeholder="تفاصيل العملية" />
-          </div>
-
-          <div class="field">
-            <label for="opNotes"><span>💬</span> <span>ملاحظات</span></label>
-            <input type="text" id="opNotes" placeholder="اختياري" />
+            <label for="entryNote">البيان / ملاحظة (اختياري)</label>
+            <input type="text" id="entryNote" placeholder="اختياري" />
+            <div class="suggest-menu hidden" id="noteSuggestMenu"></div>
           </div>
 
           <div class="form-btns">
-            <button type="submit" class="btn-save-green"><span>💾</span> <span>حفظ العملية</span></button>
-            <button type="button" class="btn-reset-gray" id="clearFormBtn"><span>↺</span> <span>إلغاء / تفريغ</span></button>
+            <button type="submit" class="btn-save">حفظ القيد</button>
+            <button type="button" class="btn-clear" id="clearFormBtn">تفريغ الحقول</button>
           </div>
         </form>
       </div>
     </section>
 
-    <!-- سجل العمليات والرصيد التراكمي -->
     <section class="card" id="recordsCard">
       <div class="card-hdr">
-        <h2 id="recordsHeading">سجل العمليات والرصيد التراكمي</h2>
+        <h2 id="recordsHeading">سجل القيود والمتبقي له — الكل</h2>
       </div>
       <div class="card-body">
         <div class="tbl-wrap">
           <table>
             <thead>
               <tr>
-                <th>التاريخ / اليوم</th>
-                <th>كشف</th>
-                <th>النوع</th>
-                <th>نوع القات</th>
-                <th>العدد × الربطة</th>
-                <th>البيان</th>
+                <th>التاريخ</th>
+                <th>اليوم</th>
+                <th>الوقت</th>
+                <th>الاسم</th>
+                <th>الحالة</th>
                 <th>المبلغ</th>
-                <th>الرصيد</th>
-                <th>حذف</th>
+                <th>المتبقي له</th>
+                <th>إجراء</th>
               </tr>
             </thead>
-            <tbody id="recordsTbody"></tbody>
+            <tbody id="recordsBody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- الكشف النصي الرسمي (Style #3) -->
     <section class="card" id="style3Card">
       <div class="card-hdr">
         <h2>الكشف النصي الرسمي (Style #3)</h2>
@@ -501,16 +500,15 @@
       </div>
     </section>
 
-    <!-- الإعدادات -->
     <section class="card hidden" id="settingsCard">
       <div class="card-hdr">
         <h2>الإعدادات والبيانات</h2>
       </div>
       <div class="card-body">
         <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
-          البيانات محفوظة محلياً بالريال اليمني (ر.ي) مع فصل مستقل لكل كشف.
+          العملة: ريال يمني (ر.ي) — حساب مستقل لكل شخص في اللقاط والغلسه.
         </p>
-        <button type="button" class="btn-del" id="wipeAllBtn">مسح جميع العمليات المحفوظة</button>
+        <button type="button" class="btn-del" id="wipeAllBtn">مسح جميع القيود المحفوظة</button>
       </div>
     </section>
   </main>
@@ -542,10 +540,11 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "sijil_al_qat_kashf_v1";
-      const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-      let memData = [];
-      let selectedKashf = "الكل";
+      const STORAGE_KEY = "laqat_ghalsa_ledger_v3";
+      const DAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      let memStore = { "لقاط": [], "غلسه": [] };
+      let activeMode = "لقاط";
+      let selectedPerson = "الكل";
       let currentTab = "home";
 
       function toast(msg) {
@@ -567,71 +566,50 @@
         return p.length === 3 ? `${p[0]}/${p[1]}/${p[2]}` : iso;
       }
 
-      function dayFromDate(iso) {
-        if (!iso) return "الأربعاء";
+      function dayFromISO(iso) {
+        if (!iso) return "الأحد";
         const p = iso.split("-");
-        if (p.length !== 3) return "الأربعاء";
+        if (p.length !== 3) return "الأحد";
         const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-        return isNaN(dt.getTime()) ? "الأربعاء" : DAYS[dt.getDay()];
+        return isNaN(dt.getTime()) ? "الأحد" : DAYS_AR[dt.getDay()];
       }
 
       function syncDay(force) {
-        const dEl = document.getElementById("opDate");
-        const dayEl = document.getElementById("opDay");
+        const dEl = document.getElementById("entryDate");
+        const dayEl = document.getElementById("entryDay");
         if (!dEl.value) dEl.value = todayISO();
-        if (force || !dayEl.dataset.manual) dayEl.value = dayFromDate(dEl.value);
+        if (force || !dayEl.dataset.manual) dayEl.value = dayFromISO(dEl.value);
       }
 
-      function syncFormByType() {
-        const isWithdraw = document.getElementById("opType").value === "سحب";
-        const kashfLbl = document.getElementById("opKashfLbl");
-        const kashfInp = document.getElementById("opKashf");
-        const qatSel = document.getElementById("opQatKind");
-        const cntInp = document.getElementById("opCount");
-        const prcInp = document.getElementById("opBundlePrice");
-        const amtLbl = document.getElementById("opAmountLbl");
-
-        kashfLbl.innerHTML = "<span>🌿</span> <span>كشف</span>";
-        kashfInp.placeholder = "اكتب ما تريد في الكشف";
-
-        if (isWithdraw) {
-          qatSel.disabled = true;
-          cntInp.disabled = true;
-          prcInp.disabled = true;
-          cntInp.value = "";
-          prcInp.value = "";
-          amtLbl.innerHTML = "<span>💰</span> <span>مبلغ السحب (ريال يمني)</span>";
+      function syncTimeOptionsForMode() {
+        const timeSel = document.getElementById("entryTime");
+        const timeLbl = document.getElementById("timeLabel");
+        if (activeMode === "لقاط") {
+          timeLbl.textContent = "الوقت (اللقاط)";
+          timeSel.innerHTML = `<option value="الصباح">الصباح</option><option value="الليل">الليل</option>`;
         } else {
-          qatSel.disabled = false;
-          cntInp.disabled = false;
-          prcInp.disabled = false;
-          amtLbl.innerHTML = "<span>💰</span> <span>المبلغ (ريال يمني)</span>";
+          timeLbl.textContent = "الوقت (الغلسه)";
+          timeSel.innerHTML = `<option value="الليل">الليل</option><option value="عصراً">عصراً</option>`;
         }
       }
 
-      function autoCalcAmount() {
-        if (document.getElementById("opType").value === "سحب") return;
-        const c = parseFloat(document.getElementById("opCount").value);
-        const p = parseFloat(document.getElementById("opBundlePrice").value);
-        if (!isNaN(c) && c > 0 && !isNaN(p) && p > 0) {
-          document.getElementById("opAmount").value = c * p;
-        }
-      }
-
-      function loadOps() {
+      function loadStore() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed;
+            const p = JSON.parse(raw);
+            return {
+              "لقاط": Array.isArray(p["لقاط"]) ? p["لقاط"] : [],
+              "غلسه": Array.isArray(p["غلسه"]) ? p["غلسه"] : []
+            };
           }
         } catch (_) {}
-        return memData;
+        return memStore;
       }
 
-      function saveOps(arr) {
-        memData = arr;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (_) {}
+      function saveStore(store) {
+        memStore = store;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
       }
 
       function fmtNum(n) {
@@ -639,87 +617,118 @@
         return v < 0 ? `${Math.abs(v).toLocaleString("en-US")}-` : v.toLocaleString("en-US");
       }
 
-      function normalizeEntryType(t) {
-        return t === "سحب" ? "سحب" : "بيع آجل";
+      function getHistoryLists(store) {
+        const all = [...(store["لقاط"] || []), ...(store["غلسه"] || [])];
+        const names = [];
+        const amounts = [];
+        const notes = [];
+        const nSet = new Set();
+        const aSet = new Set();
+        const ntSet = new Set();
+
+        for (let i = all.length - 1; i >= 0; i--) {
+          const r = all[i];
+          const nm = String(r.name || "").trim();
+          if (nm && !nSet.has(nm)) { nSet.add(nm); names.push(nm); }
+          const am = Number(r.amount || 0);
+          if (am > 0 && !aSet.has(am)) { aSet.add(am); amounts.push(am); }
+          const nt = String(r.note || "").trim();
+          if (nt && !ntSet.has(nt)) { ntSet.add(nt); notes.push(nt); }
+        }
+        return { names, amounts, notes };
       }
 
-      function normalizeQatKind(q) {
-        return q === "عوارض" ? "عوارض" : "روس";
+      function openSuggestMenu(menuId, items, inputEl, formatter) {
+        const menu = document.getElementById(menuId);
+        const q = String(inputEl.value || "").trim().toLowerCase();
+        const filtered = items.filter((it) => String(it).toLowerCase().includes(q));
+        if (!filtered.length) {
+          menu.classList.add("hidden");
+          return;
+        }
+        menu.innerHTML = "";
+        filtered.slice(0, 12).forEach((val) => {
+          const div = document.createElement("div");
+          div.className = "suggest-item";
+          div.textContent = formatter ? formatter(val) : String(val);
+          div.addEventListener("mousedown", function (ev) {
+            ev.preventDefault();
+            inputEl.value = String(val);
+            menu.classList.add("hidden");
+          });
+          menu.appendChild(div);
+        });
+        menu.classList.remove("hidden");
       }
 
-      function calcTotalsAndRunning(list) {
-        let totalKashf = 0;
-        let totalWithdraw = 0;
+      function hideAllSuggestMenus() {
+        ["nameSuggestMenu", "amountSuggestMenu", "noteSuggestMenu"].forEach((id) => {
+          document.getElementById(id).classList.add("hidden");
+        });
+      }
+
+      function calcStats(rows) {
+        let paid = 0;
+        let unpaid = 0;
         let running = 0;
 
-        const rows = list.map((item, idx) => {
-          const entryType = normalizeEntryType(item.type);
-          const amt = Number(item.amount || 0);
-
-          if (entryType === "سحب") {
-            totalWithdraw += amt;
-            running -= amt;
+        const computed = rows.map((r, i) => {
+          const amt = Number(r.amount || 0);
+          const isPaid = r.status === "محاسب";
+          if (isPaid) {
+            paid += amt;
           } else {
-            totalKashf += amt;
+            unpaid += amt;
             running += amt;
           }
-
           return {
-            no: idx + 1,
-            id: item.id,
-            dateDisp: fmtDate(item.date),
-            day: item.day,
-            type: entryType,
-            kashf: item.kashf,
-            qatKind: entryType === "سحب" ? "-" : normalizeQatKind(item.qatKind),
-            count: entryType === "سحب" || item.count === "" || item.count == null ? "-" : item.count,
-            bundlePrice: entryType === "سحب" || item.bundlePrice === "" || item.bundlePrice == null ? "-" : item.bundlePrice,
+            no: i + 1,
+            id: r.id,
+            dateDisp: fmtDate(r.date),
+            day: r.day || dayFromISO(r.date),
+            time: r.time || (activeMode === "لقاط" ? "الصباح" : "الليل"),
+            name: r.name,
+            status: isPaid ? "محاسب" : "غير محاسب",
             amount: amt,
-            details: item.details || "-",
-            notes: item.notes || "-",
+            note: r.note || "-",
             running
           };
         });
 
-        return { rows, totalKashf, totalWithdraw, netBalance: totalKashf - totalWithdraw };
+        return { computed, paid, unpaid, remaining: unpaid };
       }
 
-      function buildStyle3(scopeLabel, calc) {
+      function buildStyle3(scopeLabel, stats) {
         const line = "----------------------------------------";
         const out = [
           line,
-          "سجل القات - كشف — كشف رسمي (Style #3)",
-          `كشف: ${scopeLabel}`,
+          `كشف حساب اللقاط والغلسه — حساب ${activeMode}`,
+          `الاسم: ${scopeLabel}`,
           `تاريخ الإصدار: ${fmtDate(todayISO())}`,
           "العملة: ريال يمني (ر.ي)",
           line
         ];
 
-        if (!calc.rows.length) {
-          out.push(`لا توجد عمليات مسجلة في: ${scopeLabel}`);
+        if (!stats.computed.length) {
+          out.push(`لا توجد قيود مسجلة في حساب ${activeMode} (${scopeLabel}).`);
         } else {
-          calc.rows.forEach((r) => {
-            out.push(`عملية رقم: ${r.no}`);
+          stats.computed.forEach((r) => {
+            out.push(`قيد رقم: ${r.no}`);
             out.push(`التاريخ: ${r.dateDisp}`);
             out.push(`اليوم: ${r.day}`);
-            out.push(`نوع العملية: ${r.type}`);
-            out.push(`كشف: ${r.kashf}`);
-            if (r.type === "بيع آجل") {
-              out.push(`نوع القات: ${r.qatKind}`);
-              if (r.count !== "-") out.push(`العدد: ${r.count}`);
-              if (r.bundlePrice !== "-") out.push(`سعر الربطة: ${fmtNum(r.bundlePrice)} ر.ي`);
-            }
+            out.push(`الوقت: ${r.time}`);
+            out.push(`الاسم: ${r.name}`);
+            out.push(`الحالة: ${r.status}`);
             out.push(`المبلغ: ${fmtNum(r.amount)} ر.ي`);
-            out.push(`البيان: ${r.details}`);
-            if (r.notes !== "-") out.push(`ملاحظات: ${r.notes}`);
-            out.push(`الرصيد: ${fmtNum(r.running)} ر.ي`);
+            if (r.note !== "-") out.push(`البيان / ملاحظة: ${r.note}`);
+            out.push(`المتبقي له: ${fmtNum(r.running)} ر.ي`);
             out.push(line);
           });
         }
 
-        out.push(`إجمالي الكشف: ${fmtNum(calc.totalKashf)} ر.ي`);
-        out.push(`إجمالي السحب: ${fmtNum(calc.totalWithdraw)} ر.ي`);
-        out.push(`صافي الرصيد: ${fmtNum(calc.netBalance)} ر.ي`);
+        out.push(`محاسب: ${fmtNum(stats.paid)} ر.ي`);
+        out.push(`غير محاسب: ${fmtNum(stats.unpaid)} ر.ي`);
+        out.push(`المتبقي له: ${fmtNum(stats.remaining)} ر.ي`);
         out.push(line);
         return out.join("\n");
       }
@@ -733,162 +742,202 @@
         const isAccounts = currentTab === "accounts";
 
         document.getElementById("settingsCard").classList.toggle("hidden", !isSettings);
-        document.getElementById("kashfSelectorCard").classList.toggle("hidden", isSettings || isReports);
-        document.getElementById("summaryCardsGrid").classList.toggle("hidden", isSettings || isReports);
-        document.getElementById("addEntryCard").classList.toggle("hidden", isSettings || isReports || isAccounts);
+        document.getElementById("modeSwitchBar").classList.toggle("hidden", isSettings || isReports);
+        document.getElementById("personSelectorCard").classList.toggle("hidden", isSettings || isReports);
+        document.getElementById("kpiRow").classList.toggle("hidden", isSettings || isReports);
+        document.getElementById("entryFormCard").classList.toggle("hidden", isSettings || isReports || isAccounts);
         document.getElementById("recordsCard").classList.toggle("hidden", isSettings || isReports);
         document.getElementById("style3Card").classList.toggle("hidden", isSettings);
       }
 
       function render() {
         syncDay(false);
-        syncFormByType();
+        document.getElementById("formHeading").textContent = `إضافة قيد جديد — حساب ${activeMode}`;
 
-        const all = loadOps();
-        const kashfSet = new Set();
-        all.forEach((op) => {
-          const k = String(op.kashf || "").trim();
-          if (k) kashfSet.add(k);
-        });
-        const kashfs = ["الكل", ...Array.from(kashfSet)];
-        if (!kashfs.includes(selectedKashf)) selectedKashf = "الكل";
-
-        const chipsRow = document.getElementById("kashfChipsRow");
-        chipsRow.innerHTML = "";
-        kashfs.forEach((name, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          const isActive = selectedKashf === name;
-          btn.className = (idx === 0 ? "chip-all" : "chip-item") + (isActive ? " active" : "");
-          btn.setAttribute("data-pick-k", name);
-          btn.textContent = name;
-          chipsRow.appendChild(btn);
+        document.querySelectorAll(".mode-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-mode") === activeMode);
         });
 
-        const dl = document.getElementById("kashfDatalist");
-        dl.innerHTML = "";
-        Array.from(kashfSet).forEach((name) => {
-          const o = document.createElement("option");
-          o.value = name;
-          dl.appendChild(o);
+        const store = loadStore();
+        const allRows = store[activeMode] || [];
+
+        const namesSet = new Set();
+        allRows.forEach((r) => {
+          const n = String(r.name || "").trim();
+          if (n) namesSet.add(n);
+        });
+        const names = ["الكل", ...Array.from(namesSet)];
+        if (!names.includes(selectedPerson)) selectedPerson = "الكل";
+
+        const chips = document.getElementById("personChips");
+        chips.innerHTML = "";
+        names.forEach((n) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip" + (selectedPerson === n ? " active" : "");
+          b.setAttribute("data-pick-p", n);
+          b.textContent = n;
+          chips.appendChild(b);
         });
 
-        const scoped = selectedKashf === "الكل"
-          ? all
-          : all.filter((op) => String(op.kashf || "").trim() === selectedKashf);
+        const scoped = selectedPerson === "الكل"
+          ? allRows
+          : allRows.filter((r) => String(r.name || "").trim() === selectedPerson);
 
-        const calc = calcTotalsAndRunning(scoped);
-        document.getElementById("sumKashfTxt").textContent = `${fmtNum(calc.totalKashf)} ر.ي`;
-        document.getElementById("sumWithdrawTxt").textContent = `${fmtNum(calc.totalWithdraw)} ر.ي`;
-        document.getElementById("sumNetTxt").textContent = `${fmtNum(calc.netBalance)} ر.ي`;
+        const stats = calcStats(scoped);
+        document.getElementById("kpiPaid").textContent = `${fmtNum(stats.paid)} ر.ي`;
+        document.getElementById("kpiUnpaid").textContent = `${fmtNum(stats.unpaid)} ر.ي`;
+        document.getElementById("kpiRemaining").textContent = `${fmtNum(stats.remaining)} ر.ي`;
 
-        const scopeLabel = selectedKashf === "الكل" ? "الكل" : selectedKashf;
-        document.getElementById("recordsHeading").textContent = `سجل العمليات والرصيد التراكمي — ${scopeLabel}`;
+        document.getElementById("recordsHeading").textContent = `سجل القيود والمتبقي له — ${selectedPerson}`;
 
-        const tbody = document.getElementById("recordsTbody");
+        const tbody = document.getElementById("recordsBody");
         tbody.innerHTML = "";
-        if (!calc.rows.length) {
-          tbody.innerHTML = `<tr><td colspan="9" style="color:#6c7a89;padding:16px;">لا توجد عمليات مسجلة</td></tr>`;
+        if (!stats.computed.length) {
+          tbody.innerHTML = `<tr><td colspan="8" style="color:#6c7a89;padding:16px;">لا توجد قيود مسجلة</td></tr>`;
         } else {
-          calc.rows.forEach((r) => {
-            const isWd = r.type === "سحب";
-            const badge = isWd ? `<span class="pill-wd">سحب</span>` : `<span class="pill-sale">بيع آجل</span>`;
-            const qtyCombo = (r.count !== "-" || r.bundlePrice !== "-") ? `${r.count} × ${fmtNum(r.bundlePrice)}` : "-";
+          stats.computed.forEach((r) => {
+            const isPaid = r.status === "محاسب";
+            const badge = isPaid
+              ? `<span class="badge-paid">محاسب</span>`
+              : `<span class="badge-unpaid">غير محاسب</span>`;
+            const settleBtn = isPaid
+              ? ""
+              : `<button type="button" class="btn-settle" data-settle="${r.id}">حاسبته</button>`;
             const tr = document.createElement("tr");
             tr.innerHTML = `
-              <td>${r.dateDisp}<br/><small style="color:#666;">${r.day}</small></td>
-              <td><strong>${r.kashf}</strong></td>
+              <td>${r.dateDisp}</td>
+              <td>${r.day}</td>
+              <td>${r.time}</td>
+              <td><strong>${r.name}</strong></td>
               <td>${badge}</td>
-              <td>${r.qatKind}</td>
-              <td>${qtyCombo}</td>
-              <td>${r.details}</td>
-              <td><strong>${fmtNum(r.amount)}</strong></td>
+              <td>${fmtNum(r.amount)}</td>
               <td><strong>${fmtNum(r.running)}</strong></td>
-              <td><button type="button" class="btn-del" data-rm="${r.id}">حذف</button></td>
+              <td>
+                <div class="act-wrap">
+                  ${settleBtn}
+                  <button type="button" class="btn-del" data-rm="${r.id}">حذف</button>
+                </div>
+              </td>
             `;
             tbody.appendChild(tr);
           });
         }
 
-        document.getElementById("style3Box").textContent = buildStyle3(scopeLabel, calc);
+        document.getElementById("style3Box").textContent = buildStyle3(selectedPerson, stats);
         applyTabs();
       }
 
-      document.getElementById("opDate").addEventListener("change", function () {
-        document.getElementById("opDay").dataset.manual = "";
+      const nameInp = document.getElementById("personName");
+      const amtInp = document.getElementById("entryAmount");
+      const noteInp = document.getElementById("entryNote");
+
+      ["focus", "input"].forEach((ev) => {
+        nameInp.addEventListener(ev, () => {
+          const hist = getHistoryLists(loadStore());
+          openSuggestMenu("nameSuggestMenu", hist.names, nameInp);
+        });
+        amtInp.addEventListener(ev, () => {
+          const hist = getHistoryLists(loadStore());
+          openSuggestMenu("amountSuggestMenu", hist.amounts, amtInp, (v) => `${fmtNum(v)} ر.ي`);
+        });
+        noteInp.addEventListener(ev, () => {
+          const hist = getHistoryLists(loadStore());
+          openSuggestMenu("noteSuggestMenu", hist.notes, noteInp);
+        });
+      });
+
+      document.getElementById("entryDate").addEventListener("change", function () {
+        document.getElementById("entryDay").dataset.manual = "";
         syncDay(true);
       });
-      document.getElementById("opDay").addEventListener("change", function () {
+      document.getElementById("entryDay").addEventListener("change", function () {
         this.dataset.manual = "1";
       });
-      document.getElementById("opType").addEventListener("change", function () {
-        syncFormByType();
-        autoCalcAmount();
-      });
-      document.getElementById("opCount").addEventListener("input", autoCalcAmount);
-      document.getElementById("opBundlePrice").addEventListener("input", autoCalcAmount);
 
       document.getElementById("entryForm").addEventListener("submit", function (e) {
         e.preventDefault();
-        const date = document.getElementById("opDate").value || todayISO();
-        const day = document.getElementById("opDay").value || dayFromDate(date);
-        const type = normalizeEntryType(document.getElementById("opType").value);
-        const kashf = document.getElementById("opKashf").value.trim();
-        const isWd = type === "سحب";
-        const qatKind = isWd ? "" : normalizeQatKind(document.getElementById("opQatKind").value);
-        const cRaw = isWd ? "" : document.getElementById("opCount").value;
-        const pRaw = isWd ? "" : document.getElementById("opBundlePrice").value;
-        const count = cRaw !== "" ? parseFloat(cRaw) : "";
-        const bundlePrice = pRaw !== "" ? parseFloat(pRaw) : "";
-        const amount = parseFloat(document.getElementById("opAmount").value);
-        const details = document.getElementById("opDetails").value.trim();
-        const notes = document.getElementById("opNotes").value.trim();
+        hideAllSuggestMenus();
+        const name = nameInp.value.trim();
+        const status = document.getElementById("entryStatus").value;
+        const date = document.getElementById("entryDate").value || todayISO();
+        const day = document.getElementById("entryDay").value || dayFromISO(date);
+        const time = document.getElementById("entryTime").value;
+        const amount = parseFloat(amtInp.value);
+        const note = noteInp.value.trim();
 
-        if (!kashf || isNaN(amount) || amount <= 0) {
-          toast("يرجى إدخال الكشف ومبلغ صحيح أكبر من صفر");
+        if (!name || isNaN(amount) || amount <= 0) {
+          toast("يرجى إدخال الاسم ومبلغ صحيح");
           return;
         }
 
-        const list = loadOps();
-        list.push({
+        const store = loadStore();
+        store[activeMode].push({
           id: Date.now().toString() + "_" + Math.random().toString(36).slice(2, 6),
-          date, day, type, kashf, qatKind, count, bundlePrice, amount, details, notes
+          name, status, date, day, time, amount, note
         });
-        saveOps(list);
+        saveStore(store);
 
-        selectedKashf = kashf;
-        document.getElementById("opCount").value = "";
-        document.getElementById("opBundlePrice").value = "";
-        document.getElementById("opAmount").value = "";
-        document.getElementById("opDetails").value = "";
-        document.getElementById("opNotes").value = "";
+        selectedPerson = name;
+        amtInp.value = "";
+        noteInp.value = "";
         render();
-        toast(`تم حفظ العملية (${type}) في كشف: ${kashf}`);
+        toast(`تم حفظ القيد في حساب ${activeMode} لـ ${name}`);
       });
 
       document.addEventListener("click", function (e) {
-        const kBtn = e.target.closest("[data-pick-k]");
-        if (kBtn) {
-          selectedKashf = kBtn.getAttribute("data-pick-k");
+        if (!e.target.closest(".field")) {
+          hideAllSuggestMenus();
+        }
+
+        const modeBtn = e.target.closest("[data-mode]");
+        if (modeBtn) {
+          hideAllSuggestMenus();
+          activeMode = modeBtn.getAttribute("data-mode");
+          selectedPerson = "الكل";
+          syncTimeOptionsForMode();
           render();
           return;
         }
 
-        const rmBtn = e.target.closest("[data-rm]");
-        if (rmBtn) {
-          const id = rmBtn.getAttribute("data-rm");
-          saveOps(loadOps().filter((x) => x.id !== id));
+        const chip = e.target.closest("[data-pick-p]");
+        if (chip) {
+          selectedPerson = chip.getAttribute("data-pick-p");
           render();
-          toast("تم حذف العملية");
+          return;
+        }
+
+        const settle = e.target.closest("[data-settle]");
+        if (settle) {
+          const id = settle.getAttribute("data-settle");
+          const store = loadStore();
+          store[activeMode] = store[activeMode].map((x) =>
+            x.id === id ? { ...x, status: "محاسب" } : x
+          );
+          saveStore(store);
+          render();
+          toast("تم تحويل القيد إلى محاسب");
+          return;
+        }
+
+        const rm = e.target.closest("[data-rm]");
+        if (rm) {
+          const id = rm.getAttribute("data-rm");
+          const store = loadStore();
+          store[activeMode] = store[activeMode].filter((x) => x.id !== id);
+          saveStore(store);
+          render();
+          toast("تم حذف القيد");
           return;
         }
 
         if (e.target.closest("#clearFormBtn")) {
+          hideAllSuggestMenus();
           document.getElementById("entryForm").reset();
-          document.getElementById("opDay").dataset.manual = "";
-          document.getElementById("opDate").value = todayISO();
+          document.getElementById("entryDay").dataset.manual = "";
+          document.getElementById("entryDate").value = todayISO();
           syncDay(true);
-          syncFormByType();
+          syncTimeOptionsForMode();
           toast("تم تفريغ الحقول");
           return;
         }
@@ -899,7 +948,7 @@
           if (t === "add") {
             currentTab = "home";
             render();
-            document.getElementById("addEntryCard").scrollIntoView({ behavior: "smooth", block: "start" });
+            document.getElementById("entryFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
           } else {
             currentTab = t;
             render();
@@ -922,10 +971,10 @@
         }
 
         if (e.target.closest("#wipeAllBtn")) {
-          saveOps([]);
-          selectedKashf = "الكل";
+          saveStore({ "لقاط": [], "غلسه": [] });
+          selectedPerson = "الكل";
           render();
-          toast("تم مسح جميع العمليات");
+          toast("تم مسح جميع القيود");
           return;
         }
 
@@ -952,6 +1001,7 @@
         document.body.removeChild(ta);
       }
 
+      syncTimeOptionsForMode();
       render();
     })();
   </script>
