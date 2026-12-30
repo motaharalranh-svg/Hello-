@@ -1,1008 +1,574 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>كشف حساب اللقاط والغلسه</title>
+  <title>E.t. Case Sheet — 3rd Level</title>
   <style>
     :root {
-      --navy: #0a2342;
-      --navy-2: #12355b;
-      --gold: #d4af37;
-      --bg: #eef2f6;
-      --card: #ffffff;
-      --green: #1b6b3a;
-      --green-bg: #eaf6ee;
-      --red: #b71c1c;
-      --red-bg: #fdecec;
-      --blue: #0d47a1;
-      --text: #16202a;
-      --muted: #5c6b7a;
-      --border: #dce3ec;
+      --navy: #0b235a;
+      --bg: #eef2f7;
+      --paper: #ffffff;
     }
 
-    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       background: var(--bg);
-      color: var(--text);
-      padding-bottom: 92px;
+      font-family: "Times New Roman", Georgia, serif;
+      color: var(--navy);
+      padding-bottom: 40px;
     }
 
-    .top-header {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 75%);
-      color: #fff;
-      padding: 13px 16px;
+    /* شريط تحكم علوي للطالب (لا يظهر في الطباعة) */
+    .toolbar {
       position: sticky;
       top: 0;
-      z-index: 30;
-      border-bottom: 3px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 3px 10px rgba(10, 35, 66, 0.22);
-    }
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    .header-left h1 { margin: 0; font-size: 17px; font-weight: bold; }
-    .icon-btn {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.5);
-      color: #fff;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 16px;
-      padding: 0;
-    }
-
-    .container { max-width: 780px; margin: 12px auto; padding: 0 12px; }
-
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .mode-btn {
-      padding: 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--navy);
-      background: #fff;
-      color: var(--navy);
-      font-size: 14.5px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--gold);
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-    }
-    .card-hdr {
+      z-index: 50;
       background: var(--navy);
       color: #fff;
       padding: 10px 14px;
-      border-bottom: 2px solid var(--gold);
       display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-    .card-hdr h2 { margin: 0; font-size: 15px; font-weight: bold; }
-    .card-body { padding: 14px; }
-
-    .chips-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      padding: 7px 16px;
-      border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background: #f5f8fb;
-      color: var(--text);
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      width: auto;
-    }
-    .chip.active {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--navy);
-    }
-
-    .kpi-3-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .kpi-box {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 12px 8px;
-      text-align: center;
-      border: 1.5px solid var(--border);
-      min-width: 0;
-    }
-    .kpi-title { font-size: 12.5px; color: var(--muted); font-weight: bold; margin-bottom: 5px; }
-    .kpi-val { font-size: 14px; font-weight: bold; direction: ltr; display: inline-block; }
-    .c-green { color: var(--green); }
-    .c-red { color: var(--red); }
-    .c-blue { color: var(--blue); }
-
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field { margin-bottom: 11px; position: relative; }
-    .field label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: bold;
-      color: var(--text);
-      margin-bottom: 5px;
-    }
-    input, select, button {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-    }
-    select.status-highlight {
-      border: 2px solid var(--gold);
-      font-weight: bold;
-    }
-
-    /* قائمة خيارات منسدلة سريعة عند النقر على المربع */
-    .suggest-menu {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border: 1.5px solid var(--navy);
-      border-radius: 10px;
-      box-shadow: 0 8px 20px rgba(10, 35, 66, 0.16);
-      max-height: 185px;
-      overflow-y: auto;
-      z-index: 60;
-      margin-top: 3px;
-    }
-    .suggest-item {
-      padding: 9px 12px;
-      font-size: 13.5px;
-      font-weight: bold;
-      cursor: pointer;
-      border-bottom: 1px solid #eef2f6;
-      text-align: right;
-    }
-    .suggest-item:last-child { border-bottom: none; }
-    .suggest-item:hover { background: #eef4fb; color: var(--navy); }
-
-    .form-btns {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .btn-save {
-      background: var(--green);
-      color: #fff;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-clear {
-      background: #f1f3f6;
-      color: var(--text);
-      border: 1px solid #cfd8e3;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-tool {
-      background: #eef3f9;
-      color: var(--navy);
-      border: 1px solid #c5d3e3;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .act-wrap {
-      display: inline-flex;
-      gap: 5px;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .btn-settle {
-      background: var(--green-bg);
-      color: var(--green);
-      border: 1px solid #8fd1a6;
-      padding: 5px 9px;
-      width: auto;
-      font-size: 11.5px;
-      border-radius: 7px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-del {
-      background: var(--red-bg);
-      color: var(--red);
-      border: 1px solid #f2bcbc;
-      padding: 5px 9px;
-      width: auto;
-      font-size: 11.5px;
-      border-radius: 7px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-
-    .tbl-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 650px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 7px; text-align: center; }
-    th { background: #f5f8fb; color: var(--muted); font-weight: bold; }
-
-    .badge-paid { background: var(--green-bg); color: var(--green); padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 11.5px; }
-    .badge-unpaid { background: var(--red-bg); color: var(--red); padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 11.5px; }
-
-    pre.statement-pre {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin: 0;
-      white-space: pre-wrap;
-      word-break: break-word;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 13px;
-      line-height: 1.75;
-      max-height: 340px;
-      overflow-y: auto;
     }
-
-    .hidden { display: none !important; }
-
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--navy);
-      border-top: 2px solid var(--gold);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      padding: 6px 4px;
-      z-index: 40;
+    .toolbar .title {
+      font-size: 14px;
+      font-weight: bold;
     }
-    .b-nav {
-      background: transparent;
+    .toolbar .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
       border: none;
-      color: #c8d4e3;
-      padding: 4px 2px;
-      font-size: 11px;
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 12px;
       font-weight: bold;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      width: auto;
-    }
-    .b-nav .b-ico { font-size: 17px; line-height: 1; }
-    .b-nav.active { color: var(--gold); }
-    .b-center {
-      background: transparent;
-      border: none;
       color: #fff;
-      padding: 0;
-      font-size: 11px;
+      background: #1d4ed8;
+    }
+    .btn.green { background: #15803d; }
+    .btn.gold { background: #b45309; }
+    .btn.red { background: #b91c1c; }
+
+    .sheets-wrap {
+      max-width: 820px;
+      margin: 16px auto;
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ورقة A4 بإطار أزرق مزدوج مطابق للصور */
+    .sheet {
+      background: var(--paper);
+      width: 100%;
+      aspect-ratio: 210 / 297;
+      padding: 16px;
+      border: 4px solid var(--navy);
+      outline: 2px solid var(--navy);
+      outline-offset: -9px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(11, 35, 90, 0.14);
+    }
+
+    /* الصفحة 1 */
+    .hdr-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .hdr-left, .hdr-right {
+      text-align: center;
       font-weight: bold;
-      cursor: pointer;
+      font-size: 13.5px;
+      line-height: 1.35;
+    }
+    .logo-badge {
+      width: 74px;
+      height: 82px;
+      border: 2.5px solid #15803d;
+      border-radius: 10px 10px 42px 42px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      transform: translateY(-10px);
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: #15803d;
+      background: #f0fdf4;
+      padding: 4px;
+      text-align: center;
     }
-    .gold-plus {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: var(--gold);
-      color: var(--navy);
+    .hdr-line {
+      height: 4px;
+      background: var(--navy);
+      margin: 12px 26px 22px;
+    }
+
+    .name-box {
+      width: 72%;
+      margin: 0 auto 28px;
       border: 3px solid var(--navy);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .name-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 19px;
+      font-family: inherit;
+      color: #000;
+      background: transparent;
+    }
+
+    .tooth-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .sides-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 14%;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .sides-row::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -6px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--navy);
+    }
+
+    .tooth-grid {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      border: 2px solid var(--navy);
+      margin: 0 8px 34px;
+    }
+    .tooth-cell {
+      border-right: 1.5px solid var(--navy);
+      display: flex;
+      flex-direction: column;
+    }
+    .tooth-cell:last-child { border-right: none; }
+    .tooth-cell:nth-child(8) { border-right: 3px solid var(--navy); }
+    .tooth-cell input {
+      width: 100%;
+      height: 30px;
+      border: none;
+      border-bottom: 1.5px solid var(--navy);
+      text-align: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: #000;
+      background: transparent;
+      outline: none;
+      padding: 0;
+    }
+    .tooth-cell input:last-child {
+      border-bottom: none;
+    }
+
+    .p1-fields {
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+      margin-bottom: 40px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .line-field {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .line-field input {
+      flex: 1;
+      border: none;
+      border-bottom: 2.5px dotted var(--navy);
+      font-size: 18px;
+      font-family: inherit;
+      color: #000;
+      background: transparent;
+      outline: none;
+      padding: 2px 6px;
+    }
+    .two-line-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .p1-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 18px 8px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .sig {
+      font-style: italic;
+      font-size: 16px;
+    }
+
+    /* الصفحة 2: X-ray */
+    .ribbon-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+    .ribbon {
+      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+      color: var(--navy);
+      font-size: 24px;
+      font-weight: bold;
+      padding: 8px 46px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+      border: 1.5px solid #0369a1;
+    }
+
+    .xray-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 0 10px;
+      flex: 1;
+    }
+    .xray-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 14px;
+      min-height: 112px;
+    }
+    .xray-label {
+      font-size: 21px;
+      font-weight: bold;
+    }
+    .xray-pair {
+      display: flex;
+      gap: 10px;
+    }
+    .paren-slot {
+      width: 145px;
+      height: 110px;
+      border-left: 5px solid var(--navy);
+      border-right: 5px solid var(--navy);
+      border-radius: 44px / 55px;
+      position: relative;
+      overflow: hidden;
+      background: #f8fafc;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
-      font-weight: bold;
+      text-align: center;
+      font-size: 11px;
+      color: #475569;
+      font-family: Tahoma, Arial, sans-serif;
     }
-
-    .toast {
-      position: fixed;
-      bottom: 88px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--navy);
-      color: #fff;
-      border: 1px solid var(--gold);
-      padding: 10px 16px;
-      border-radius: 9px;
+    .paren-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .page-num {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      padding-bottom: 4px;
+    }
+    .scanned-by {
+      position: absolute;
+      right: 18px;
+      bottom: -22px;
       font-size: 13px;
       font-weight: bold;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 999;
+      font-style: italic;
     }
-    .toast.show { opacity: 1; }
+
+    @media print {
+      .toolbar { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .sheets-wrap { gap: 0; max-width: none; padding: 0; }
+      .sheet {
+        box-shadow: none;
+        page-break-after: always;
+        border: 3px solid var(--navy);
+      }
+      .paren-slot { background: transparent; color: transparent; }
+    }
   </style>
 </head>
 <body>
-  <header class="top-header">
-    <div class="header-left">
-      <button type="button" class="icon-btn" id="topHomeBtn" title="الرئيسية">🏠</button>
-      <h1>كشف حساب اللقاط والغلسه</h1>
+  <div class="toolbar">
+    <div class="title">E.t. Case Sheet — Student Form</div>
+    <div class="actions">
+      <button type="button" class="btn green" id="shareWaBtn">Send WhatsApp</button>
+      <button type="button" class="btn" id="printPdfBtn">Print / Save PDF</button>
+      <button type="button" class="btn gold" id="saveLocalBtn">Save Draft</button>
+      <button type="button" class="btn red" id="clearBtn">Clear</button>
     </div>
-    <button type="button" class="icon-btn" id="topSettingsBtn" title="الإعدادات">⚙️</button>
-  </header>
+  </div>
 
-  <main class="container">
-    <section class="mode-switch" id="modeSwitchBar">
-      <button type="button" class="mode-btn active" data-mode="لقاط">حساب لقاط</button>
-      <button type="button" class="mode-btn" data-mode="غلسه">حساب غلسه</button>
-    </section>
+  <input type="file" id="xrayFileInput" accept="image/*" hidden />
 
-    <section class="card" id="personSelectorCard">
-      <div class="card-body">
-        <div class="field" style="margin-bottom:8px;">
-          <label>اختر الاسم لعرض حسابه المستقل:</label>
+  <div class="sheets-wrap" id="sheetsWrap">
+    <!-- الصفحة 1 -->
+    <section class="sheet" id="page1">
+      <div>
+        <div class="hdr-grid">
+          <div class="hdr-left">
+            AL- SAEEDA UNIVERSITY<br/>
+            COLLEGE OF DENTISTRY<br/>
+            Dental Clinic
+          </div>
+          <div class="logo-badge">
+            AL-SAEEDA<br/>DENTISTRY
+          </div>
+          <div class="hdr-right">
+            Endodontic treatment<br/>
+            E.t. Case sheet<br/>
+            3<sup>rd</sup> level
+          </div>
         </div>
-        <div class="chips-row" id="personChips"></div>
-      </div>
-    </section>
+        <div class="hdr-line"></div>
 
-    <section class="kpi-3-row" id="kpiRow">
-      <div class="kpi-box">
-        <div class="kpi-title">محاسب</div>
-        <div class="kpi-val c-green" id="kpiPaid">0 ر.ي</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-title">غير محاسب</div>
-        <div class="kpi-val c-red" id="kpiUnpaid">0 ر.ي</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-title">المتبقي له</div>
-        <div class="kpi-val c-blue" id="kpiRemaining">0 ر.ي</div>
-      </div>
-    </section>
+        <div class="name-box">
+          <span>name:</span>
+          <input type="text" id="studentName" placeholder="Enter patient / student name" />
+        </div>
 
-    <section class="card" id="entryFormCard">
-      <div class="card-hdr">
-        <h2 id="formHeading">إضافة قيد جديد — حساب لقاط</h2>
-      </div>
-      <div class="card-body">
-        <form id="entryForm" autocomplete="off">
-          <div class="two-col">
-            <div class="field">
-              <label for="personName">الاسم</label>
-              <input type="text" id="personName" placeholder="اكتب أو اختر الاسم" required />
-              <div class="suggest-menu hidden" id="nameSuggestMenu"></div>
+        <div class="tooth-title">Tooth</div>
+        <div class="sides-row">
+          <span>right</span>
+          <span>left</span>
+        </div>
+        <div class="tooth-grid" id="toothGrid"></div>
+
+        <div class="p1-fields">
+          <div class="line-field">
+            <span>• W.I. :</span>
+            <input type="text" data-field="wi" />
+          </div>
+          <div class="two-line-fields">
+            <div class="line-field">
+              <span>• I.A.F :</span>
+              <input type="text" data-field="iaf" />
             </div>
-            <div class="field">
-              <label for="entryStatus">الحالة</label>
-              <select id="entryStatus" class="status-highlight">
-                <option value="غير محاسب">غير محاسب</option>
-                <option value="محاسب">محاسب</option>
-              </select>
+            <div class="line-field">
+              <span>&amp; M.A.F. :</span>
+              <input type="text" data-field="maf" />
             </div>
           </div>
-
-          <div class="two-col">
-            <div class="field">
-              <label for="entryDate">التاريخ</label>
-              <input type="date" id="entryDate" required />
-            </div>
-            <div class="field">
-              <label for="entryDay">اليوم</label>
-              <select id="entryDay" required>
-                <option value="السبت">السبت</option>
-                <option value="الأحد">الأحد</option>
-                <option value="الإثنين">الإثنين</option>
-                <option value="الثلاثاء">الثلاثاء</option>
-                <option value="الأربعاء">الأربعاء</option>
-                <option value="الخميس">الخميس</option>
-                <option value="الجمعة">الجمعة</option>
-              </select>
-            </div>
+          <div class="line-field">
+            <span>• M.A.C :</span>
+            <input type="text" data-field="mac" />
           </div>
-
-          <div class="two-col">
-            <div class="field">
-              <label for="entryTime" id="timeLabel">الوقت (اللقاط)</label>
-              <select id="entryTime" required>
-                <option value="الصباح">الصباح</option>
-                <option value="الليل">الليل</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="entryAmount">المبلغ بالريال اليمني</label>
-              <input type="number" id="entryAmount" placeholder="0" min="1" step="any" required />
-              <div class="suggest-menu hidden" id="amountSuggestMenu"></div>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="entryNote">البيان / ملاحظة (اختياري)</label>
-            <input type="text" id="entryNote" placeholder="اختياري" />
-            <div class="suggest-menu hidden" id="noteSuggestMenu"></div>
-          </div>
-
-          <div class="form-btns">
-            <button type="submit" class="btn-save">حفظ القيد</button>
-            <button type="button" class="btn-clear" id="clearFormBtn">تفريغ الحقول</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <section class="card" id="recordsCard">
-      <div class="card-hdr">
-        <h2 id="recordsHeading">سجل القيود والمتبقي له — الكل</h2>
-      </div>
-      <div class="card-body">
-        <div class="tbl-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>التاريخ</th>
-                <th>اليوم</th>
-                <th>الوقت</th>
-                <th>الاسم</th>
-                <th>الحالة</th>
-                <th>المبلغ</th>
-                <th>المتبقي له</th>
-                <th>إجراء</th>
-              </tr>
-            </thead>
-            <tbody id="recordsBody"></tbody>
-          </table>
         </div>
       </div>
+
+      <div class="p1-footer">
+        <span></span>
+        <span>1</span>
+        <span class="sig">Dr. Shaimaa Al Duilami</span>
+      </div>
     </section>
 
-    <section class="card" id="style3Card">
-      <div class="card-hdr">
-        <h2>الكشف النصي الرسمي (Style #3)</h2>
+    <!-- الصفحة 2: X-ray -->
+    <section class="sheet" id="page2">
+      <div class="ribbon-wrap">
+        <div class="ribbon">(X-ray)</div>
       </div>
-      <div class="card-body">
-        <div class="share-row">
-          <button type="button" class="btn-tool" id="copyStyle3Btn">نسخ الكشف (Style #3)</button>
-          <button type="button" class="btn-tool" id="waStyle3Btn">إرسال عبر واتساب</button>
+
+      <div class="xray-rows">
+        <div class="xray-row">
+          <div class="xray-label">- Preoperative :</div>
+          <div class="xray-pair">
+            <div class="paren-slot" data-slot="preop_1">Tap to add X-ray</div>
+          </div>
         </div>
-        <pre class="statement-pre" id="style3Box"></pre>
+
+        <div class="xray-row">
+          <div class="xray-label">- W.L :</div>
+          <div class="xray-pair">
+            <div class="paren-slot" data-slot="wl_1">Tap to add X-ray</div>
+          </div>
+        </div>
+
+        <div class="xray-row">
+          <div class="xray-label">- B.L.F :</div>
+          <div class="xray-pair">
+            <div class="paren-slot" data-slot="blf_1">Tap to add X-ray</div>
+          </div>
+        </div>
+
+        <div class="xray-row">
+          <div class="xray-label">- M.C :</div>
+          <div class="xray-pair">
+            <div class="paren-slot" data-slot="mc_1">Tap to add X-ray</div>
+            <div class="paren-slot" data-slot="mc_2">Tap to add X-ray</div>
+          </div>
+        </div>
+
+        <div class="xray-row">
+          <div class="xray-label">- Obturation :</div>
+          <div class="xray-pair">
+            <div class="paren-slot" data-slot="obt_1">Tap to add X-ray</div>
+          </div>
+        </div>
       </div>
+
+      <div class="page-num">2</div>
+      <div class="scanned-by">Scanned by hamadalah</div>
     </section>
-
-    <section class="card hidden" id="settingsCard">
-      <div class="card-hdr">
-        <h2>الإعدادات والبيانات</h2>
-      </div>
-      <div class="card-body">
-        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
-          العملة: ريال يمني (ر.ي) — حساب مستقل لكل شخص في اللقاط والغلسه.
-        </p>
-        <button type="button" class="btn-del" id="wipeAllBtn">مسح جميع القيود المحفوظة</button>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-bar" id="bottomBar">
-    <button type="button" class="b-nav active" data-tab="home">
-      <span class="b-ico">🏠</span>
-      <span>الرئيسية</span>
-    </button>
-    <button type="button" class="b-nav" data-tab="accounts">
-      <span class="b-ico">👥</span>
-      <span>الحسابات</span>
-    </button>
-    <button type="button" class="b-center" data-tab="add">
-      <span class="gold-plus">+</span>
-      <span>إضافة عملية</span>
-    </button>
-    <button type="button" class="b-nav" data-tab="reports">
-      <span class="b-ico">📊</span>
-      <span>الكشوفات</span>
-    </button>
-    <button type="button" class="b-nav" data-tab="settings">
-      <span class="b-ico">⚙️</span>
-      <span>الإعدادات</span>
-    </button>
-  </nav>
-
-  <div class="toast" id="toastMsg"></div>
+  </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "laqat_ghalsa_ledger_v3";
-      const DAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-      let memStore = { "لقاط": [], "غلسه": [] };
-      let activeMode = "لقاط";
-      let selectedPerson = "الكل";
-      let currentTab = "home";
+      const KEY = "et_case_sheet_v1";
+      const toothGrid = document.getElementById("toothGrid");
+      const fileInput = document.getElementById("xrayFileInput");
+      let activeSlot = null;
+      let imagesMap = {};
 
-      function toast(msg) {
-        const el = document.getElementById("toastMsg");
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(toast._t);
-        toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      // إنشاء 16 عموداً × صفين لمخطط الأسنان
+      for (let i = 0; i < 16; i++) {
+        const cell = document.createElement("div");
+        cell.className = "tooth-cell";
+        cell.innerHTML = `<input type="text" maxlength="3" data-tooth="top_${i}" /><input type="text" maxlength="3" data-tooth="bot_${i}" />`;
+        toothGrid.appendChild(cell);
       }
 
-      function todayISO() {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      document.querySelectorAll(".paren-slot").forEach((slot) => {
+        slot.addEventListener("click", () => {
+          activeSlot = slot.getAttribute("data-slot");
+          fileInput.click();
+        });
+      });
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file || !activeSlot) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          imagesMap[activeSlot] = reader.result;
+          renderSlots();
+          saveDraft(false);
+        };
+        reader.readAsDataURL(file);
+        fileInput.value = "";
+      });
+
+      function renderSlots() {
+        document.querySelectorAll(".paren-slot").forEach((slot) => {
+          const k = slot.getAttribute("data-slot");
+          if (imagesMap[k]) {
+            slot.innerHTML = `<img src="${imagesMap[k]}" alt="${k}" />`;
+          } else {
+            slot.textContent = "Tap to add X-ray";
+          }
+        });
       }
 
-      function fmtDate(iso) {
-        if (!iso) return "";
-        const p = iso.split("-");
-        return p.length === 3 ? `${p[0]}/${p[1]}/${p[2]}` : iso;
+      function saveDraft(showAlert) {
+        const data = {
+          name: document.getElementById("studentName").value,
+          fields: {},
+          teeth: {},
+          images: imagesMap
+        };
+        document.querySelectorAll("[data-field]").forEach((el) => {
+          data.fields[el.getAttribute("data-field")] = el.value;
+        });
+        document.querySelectorAll("[data-tooth]").forEach((el) => {
+          data.teeth[el.getAttribute("data-tooth")] = el.value;
+        });
+        try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {}
+        if (showAlert) alert("Draft saved.");
       }
 
-      function dayFromISO(iso) {
-        if (!iso) return "الأحد";
-        const p = iso.split("-");
-        if (p.length !== 3) return "الأحد";
-        const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-        return isNaN(dt.getTime()) ? "الأحد" : DAYS_AR[dt.getDay()];
-      }
-
-      function syncDay(force) {
-        const dEl = document.getElementById("entryDate");
-        const dayEl = document.getElementById("entryDay");
-        if (!dEl.value) dEl.value = todayISO();
-        if (force || !dayEl.dataset.manual) dayEl.value = dayFromISO(dEl.value);
-      }
-
-      function syncTimeOptionsForMode() {
-        const timeSel = document.getElementById("entryTime");
-        const timeLbl = document.getElementById("timeLabel");
-        if (activeMode === "لقاط") {
-          timeLbl.textContent = "الوقت (اللقاط)";
-          timeSel.innerHTML = `<option value="الصباح">الصباح</option><option value="الليل">الليل</option>`;
-        } else {
-          timeLbl.textContent = "الوقت (الغلسه)";
-          timeSel.innerHTML = `<option value="الليل">الليل</option><option value="عصراً">عصراً</option>`;
-        }
-      }
-
-      function loadStore() {
+      function loadDraft() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const p = JSON.parse(raw);
-            return {
-              "لقاط": Array.isArray(p["لقاط"]) ? p["لقاط"] : [],
-              "غلسه": Array.isArray(p["غلسه"]) ? p["غلسه"] : []
-            };
-          }
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          document.getElementById("studentName").value = data.name || "";
+          Object.entries(data.fields || {}).forEach(([k, v]) => {
+            const el = document.querySelector(`[data-field="${k}"]`);
+            if (el) el.value = v;
+          });
+          Object.entries(data.teeth || {}).forEach(([k, v]) => {
+            const el = document.querySelector(`[data-tooth="${k}"]`);
+            if (el) el.value = v;
+          });
+          imagesMap = data.images || {};
+          renderSlots();
         } catch (_) {}
-        return memStore;
       }
 
-      function saveStore(store) {
-        memStore = store;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
-      }
+      document.getElementById("saveLocalBtn").addEventListener("click", () => saveDraft(true));
+      document.getElementById("printPdfBtn").addEventListener("click", () => window.print());
 
-      function fmtNum(n) {
-        const v = Number(n || 0);
-        return v < 0 ? `${Math.abs(v).toLocaleString("en-US")}-` : v.toLocaleString("en-US");
-      }
-
-      function getHistoryLists(store) {
-        const all = [...(store["لقاط"] || []), ...(store["غلسه"] || [])];
-        const names = [];
-        const amounts = [];
-        const notes = [];
-        const nSet = new Set();
-        const aSet = new Set();
-        const ntSet = new Set();
-
-        for (let i = all.length - 1; i >= 0; i--) {
-          const r = all[i];
-          const nm = String(r.name || "").trim();
-          if (nm && !nSet.has(nm)) { nSet.add(nm); names.push(nm); }
-          const am = Number(r.amount || 0);
-          if (am > 0 && !aSet.has(am)) { aSet.add(am); amounts.push(am); }
-          const nt = String(r.note || "").trim();
-          if (nt && !ntSet.has(nt)) { ntSet.add(nt); notes.push(nt); }
-        }
-        return { names, amounts, notes };
-      }
-
-      function openSuggestMenu(menuId, items, inputEl, formatter) {
-        const menu = document.getElementById(menuId);
-        const q = String(inputEl.value || "").trim().toLowerCase();
-        const filtered = items.filter((it) => String(it).toLowerCase().includes(q));
-        if (!filtered.length) {
-          menu.classList.add("hidden");
-          return;
-        }
-        menu.innerHTML = "";
-        filtered.slice(0, 12).forEach((val) => {
-          const div = document.createElement("div");
-          div.className = "suggest-item";
-          div.textContent = formatter ? formatter(val) : String(val);
-          div.addEventListener("mousedown", function (ev) {
-            ev.preventDefault();
-            inputEl.value = String(val);
-            menu.classList.add("hidden");
-          });
-          menu.appendChild(div);
-        });
-        menu.classList.remove("hidden");
-      }
-
-      function hideAllSuggestMenus() {
-        ["nameSuggestMenu", "amountSuggestMenu", "noteSuggestMenu"].forEach((id) => {
-          document.getElementById(id).classList.add("hidden");
-        });
-      }
-
-      function calcStats(rows) {
-        let paid = 0;
-        let unpaid = 0;
-        let running = 0;
-
-        const computed = rows.map((r, i) => {
-          const amt = Number(r.amount || 0);
-          const isPaid = r.status === "محاسب";
-          if (isPaid) {
-            paid += amt;
-          } else {
-            unpaid += amt;
-            running += amt;
-          }
-          return {
-            no: i + 1,
-            id: r.id,
-            dateDisp: fmtDate(r.date),
-            day: r.day || dayFromISO(r.date),
-            time: r.time || (activeMode === "لقاط" ? "الصباح" : "الليل"),
-            name: r.name,
-            status: isPaid ? "محاسب" : "غير محاسب",
-            amount: amt,
-            note: r.note || "-",
-            running
-          };
-        });
-
-        return { computed, paid, unpaid, remaining: unpaid };
-      }
-
-      function buildStyle3(scopeLabel, stats) {
-        const line = "----------------------------------------";
-        const out = [
-          line,
-          `كشف حساب اللقاط والغلسه — حساب ${activeMode}`,
-          `الاسم: ${scopeLabel}`,
-          `تاريخ الإصدار: ${fmtDate(todayISO())}`,
-          "العملة: ريال يمني (ر.ي)",
-          line
-        ];
-
-        if (!stats.computed.length) {
-          out.push(`لا توجد قيود مسجلة في حساب ${activeMode} (${scopeLabel}).`);
-        } else {
-          stats.computed.forEach((r) => {
-            out.push(`قيد رقم: ${r.no}`);
-            out.push(`التاريخ: ${r.dateDisp}`);
-            out.push(`اليوم: ${r.day}`);
-            out.push(`الوقت: ${r.time}`);
-            out.push(`الاسم: ${r.name}`);
-            out.push(`الحالة: ${r.status}`);
-            out.push(`المبلغ: ${fmtNum(r.amount)} ر.ي`);
-            if (r.note !== "-") out.push(`البيان / ملاحظة: ${r.note}`);
-            out.push(`المتبقي له: ${fmtNum(r.running)} ر.ي`);
-            out.push(line);
-          });
-        }
-
-        out.push(`محاسب: ${fmtNum(stats.paid)} ر.ي`);
-        out.push(`غير محاسب: ${fmtNum(stats.unpaid)} ر.ي`);
-        out.push(`المتبقي له: ${fmtNum(stats.remaining)} ر.ي`);
-        out.push(line);
-        return out.join("\n");
-      }
-
-      function applyTabs() {
-        document.querySelectorAll("#bottomBar .b-nav").forEach((b) => {
-          b.classList.toggle("active", b.getAttribute("data-tab") === currentTab);
-        });
-        const isSettings = currentTab === "settings";
-        const isReports = currentTab === "reports";
-        const isAccounts = currentTab === "accounts";
-
-        document.getElementById("settingsCard").classList.toggle("hidden", !isSettings);
-        document.getElementById("modeSwitchBar").classList.toggle("hidden", isSettings || isReports);
-        document.getElementById("personSelectorCard").classList.toggle("hidden", isSettings || isReports);
-        document.getElementById("kpiRow").classList.toggle("hidden", isSettings || isReports);
-        document.getElementById("entryFormCard").classList.toggle("hidden", isSettings || isReports || isAccounts);
-        document.getElementById("recordsCard").classList.toggle("hidden", isSettings || isReports);
-        document.getElementById("style3Card").classList.toggle("hidden", isSettings);
-      }
-
-      function render() {
-        syncDay(false);
-        document.getElementById("formHeading").textContent = `إضافة قيد جديد — حساب ${activeMode}`;
-
-        document.querySelectorAll(".mode-btn").forEach((b) => {
-          b.classList.toggle("active", b.getAttribute("data-mode") === activeMode);
-        });
-
-        const store = loadStore();
-        const allRows = store[activeMode] || [];
-
-        const namesSet = new Set();
-        allRows.forEach((r) => {
-          const n = String(r.name || "").trim();
-          if (n) namesSet.add(n);
-        });
-        const names = ["الكل", ...Array.from(namesSet)];
-        if (!names.includes(selectedPerson)) selectedPerson = "الكل";
-
-        const chips = document.getElementById("personChips");
-        chips.innerHTML = "";
-        names.forEach((n) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "chip" + (selectedPerson === n ? " active" : "");
-          b.setAttribute("data-pick-p", n);
-          b.textContent = n;
-          chips.appendChild(b);
-        });
-
-        const scoped = selectedPerson === "الكل"
-          ? allRows
-          : allRows.filter((r) => String(r.name || "").trim() === selectedPerson);
-
-        const stats = calcStats(scoped);
-        document.getElementById("kpiPaid").textContent = `${fmtNum(stats.paid)} ر.ي`;
-        document.getElementById("kpiUnpaid").textContent = `${fmtNum(stats.unpaid)} ر.ي`;
-        document.getElementById("kpiRemaining").textContent = `${fmtNum(stats.remaining)} ر.ي`;
-
-        document.getElementById("recordsHeading").textContent = `سجل القيود والمتبقي له — ${selectedPerson}`;
-
-        const tbody = document.getElementById("recordsBody");
-        tbody.innerHTML = "";
-        if (!stats.computed.length) {
-          tbody.innerHTML = `<tr><td colspan="8" style="color:#6c7a89;padding:16px;">لا توجد قيود مسجلة</td></tr>`;
-        } else {
-          stats.computed.forEach((r) => {
-            const isPaid = r.status === "محاسب";
-            const badge = isPaid
-              ? `<span class="badge-paid">محاسب</span>`
-              : `<span class="badge-unpaid">غير محاسب</span>`;
-            const settleBtn = isPaid
-              ? ""
-              : `<button type="button" class="btn-settle" data-settle="${r.id}">حاسبته</button>`;
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-              <td>${r.dateDisp}</td>
-              <td>${r.day}</td>
-              <td>${r.time}</td>
-              <td><strong>${r.name}</strong></td>
-              <td>${badge}</td>
-              <td>${fmtNum(r.amount)}</td>
-              <td><strong>${fmtNum(r.running)}</strong></td>
-              <td>
-                <div class="act-wrap">
-                  ${settleBtn}
-                  <button type="button" class="btn-del" data-rm="${r.id}">حذف</button>
-                </div>
-              </td>
-            `;
-            tbody.appendChild(tr);
-          });
-        }
-
-        document.getElementById("style3Box").textContent = buildStyle3(selectedPerson, stats);
-        applyTabs();
-      }
-
-      const nameInp = document.getElementById("personName");
-      const amtInp = document.getElementById("entryAmount");
-      const noteInp = document.getElementById("entryNote");
-
-      ["focus", "input"].forEach((ev) => {
-        nameInp.addEventListener(ev, () => {
-          const hist = getHistoryLists(loadStore());
-          openSuggestMenu("nameSuggestMenu", hist.names, nameInp);
-        });
-        amtInp.addEventListener(ev, () => {
-          const hist = getHistoryLists(loadStore());
-          openSuggestMenu("amountSuggestMenu", hist.amounts, amtInp, (v) => `${fmtNum(v)} ر.ي`);
-        });
-        noteInp.addEventListener(ev, () => {
-          const hist = getHistoryLists(loadStore());
-          openSuggestMenu("noteSuggestMenu", hist.notes, noteInp);
-        });
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        if (!confirm("Clear all fields and X-ray images?")) return;
+        localStorage.removeItem(KEY);
+        document.getElementById("studentName").value = "";
+        document.querySelectorAll("[data-field], [data-tooth]").forEach((el) => (el.value = ""));
+        imagesMap = {};
+        renderSlots();
       });
 
-      document.getElementById("entryDate").addEventListener("change", function () {
-        document.getElementById("entryDay").dataset.manual = "";
-        syncDay(true);
-      });
-      document.getElementById("entryDay").addEventListener("change", function () {
-        this.dataset.manual = "1";
-      });
-
-      document.getElementById("entryForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        hideAllSuggestMenus();
-        const name = nameInp.value.trim();
-        const status = document.getElementById("entryStatus").value;
-        const date = document.getElementById("entryDate").value || todayISO();
-        const day = document.getElementById("entryDay").value || dayFromISO(date);
-        const time = document.getElementById("entryTime").value;
-        const amount = parseFloat(amtInp.value);
-        const note = noteInp.value.trim();
-
-        if (!name || isNaN(amount) || amount <= 0) {
-          toast("يرجى إدخال الاسم ومبلغ صحيح");
-          return;
-        }
-
-        const store = loadStore();
-        store[activeMode].push({
-          id: Date.now().toString() + "_" + Math.random().toString(36).slice(2, 6),
-          name, status, date, day, time, amount, note
-        });
-        saveStore(store);
-
-        selectedPerson = name;
-        amtInp.value = "";
-        noteInp.value = "";
-        render();
-        toast(`تم حفظ القيد في حساب ${activeMode} لـ ${name}`);
+      document.getElementById("shareWaBtn").addEventListener("click", () => {
+        const name = document.getElementById("studentName").value || "-";
+        const wi = document.querySelector('[data-field="wi"]').value || "-";
+        const iaf = document.querySelector('[data-field="iaf"]').value || "-";
+        const maf = document.querySelector('[data-field="maf"]').value || "-";
+        const mac = document.querySelector('[data-field="mac"]').value || "-";
+        const txt = [
+          "E.t. Case Sheet (3rd Level)",
+          `Name: ${name}`,
+          `W.I.: ${wi}`,
+          `I.A.F: ${iaf} | M.A.F: ${maf}`,
+          `M.A.C: ${mac}`,
+          "Note: Export PDF/Print to attach X-ray images."
+        ].join("\n");
+        window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
       });
 
-      document.addEventListener("click", function (e) {
-        if (!e.target.closest(".field")) {
-          hideAllSuggestMenus();
-        }
-
-        const modeBtn = e.target.closest("[data-mode]");
-        if (modeBtn) {
-          hideAllSuggestMenus();
-          activeMode = modeBtn.getAttribute("data-mode");
-          selectedPerson = "الكل";
-          syncTimeOptionsForMode();
-          render();
-          return;
-        }
-
-        const chip = e.target.closest("[data-pick-p]");
-        if (chip) {
-          selectedPerson = chip.getAttribute("data-pick-p");
-          render();
-          return;
-        }
-
-        const settle = e.target.closest("[data-settle]");
-        if (settle) {
-          const id = settle.getAttribute("data-settle");
-          const store = loadStore();
-          store[activeMode] = store[activeMode].map((x) =>
-            x.id === id ? { ...x, status: "محاسب" } : x
-          );
-          saveStore(store);
-          render();
-          toast("تم تحويل القيد إلى محاسب");
-          return;
-        }
-
-        const rm = e.target.closest("[data-rm]");
-        if (rm) {
-          const id = rm.getAttribute("data-rm");
-          const store = loadStore();
-          store[activeMode] = store[activeMode].filter((x) => x.id !== id);
-          saveStore(store);
-          render();
-          toast("تم حذف القيد");
-          return;
-        }
-
-        if (e.target.closest("#clearFormBtn")) {
-          hideAllSuggestMenus();
-          document.getElementById("entryForm").reset();
-          document.getElementById("entryDay").dataset.manual = "";
-          document.getElementById("entryDate").value = todayISO();
-          syncDay(true);
-          syncTimeOptionsForMode();
-          toast("تم تفريغ الحقول");
-          return;
-        }
-
-        const tabBtn = e.target.closest("[data-tab]");
-        if (tabBtn) {
-          const t = tabBtn.getAttribute("data-tab");
-          if (t === "add") {
-            currentTab = "home";
-            render();
-            document.getElementById("entryFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
-          } else {
-            currentTab = t;
-            render();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }
-          return;
-        }
-
-        if (e.target.closest("#topHomeBtn")) {
-          currentTab = "home";
-          render();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          return;
-        }
-
-        if (e.target.closest("#topSettingsBtn")) {
-          currentTab = currentTab === "settings" ? "home" : "settings";
-          render();
-          return;
-        }
-
-        if (e.target.closest("#wipeAllBtn")) {
-          saveStore({ "لقاط": [], "غلسه": [] });
-          selectedPerson = "الكل";
-          render();
-          toast("تم مسح جميع القيود");
-          return;
-        }
-
-        if (e.target.closest("#copyStyle3Btn")) {
-          const txt = document.getElementById("style3Box").textContent;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(() => toast("تم نسخ الكشف (Style #3)")).catch(() => copyFb(txt));
-          } else copyFb(txt);
-          return;
-        }
-
-        if (e.target.closest("#waStyle3Btn")) {
-          const txt = document.getElementById("style3Box").textContent;
-          window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
-        }
-      });
-
-      function copyFb(txt) {
-        const ta = document.createElement("textarea");
-        ta.value = txt;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); toast("تم نسخ الكشف (Style #3)"); } catch (_) { toast("تعذر النسخ"); }
-        document.body.removeChild(ta);
-      }
-
-      syncTimeOptionsForMode();
-      render();
+      loadDraft();
     })();
   </script>
 </body>
