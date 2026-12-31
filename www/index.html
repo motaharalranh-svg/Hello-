@@ -7,8 +7,11 @@
   <style>
     :root {
       --navy: #0b235a;
+      --navy-2: #12355b;
+      --gold: #d4af37;
       --bg: #eef2f7;
       --paper: #ffffff;
+      --border: #cbd5e1;
     }
 
     * { box-sizing: border-box; }
@@ -18,7 +21,7 @@
       background: var(--bg);
       font-family: "Times New Roman", Georgia, serif;
       color: var(--navy);
-      padding-bottom: 40px;
+      padding-bottom: 84px;
     }
 
     .toolbar {
@@ -35,6 +38,7 @@
       justify-content: space-between;
       box-shadow: 0 3px 10px rgba(0,0,0,0.2);
       font-family: Tahoma, Arial, sans-serif;
+      border-bottom: 2px solid var(--gold);
     }
     .toolbar .title { font-size: 14px; font-weight: bold; }
     .toolbar .actions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -51,6 +55,52 @@
     .btn.green { background: #15803d; }
     .btn.gold { background: #b45309; }
     .btn.red { background: #b91c1c; }
+    .btn.gray { background: #475569; }
+
+    .hidden { display: none !important; }
+
+    /* قائمة الملفات المحفوظة (Case Sheet) */
+    .archive-wrap {
+      max-width: 820px;
+      margin: 16px auto;
+      padding: 0 12px;
+      font-family: Tahoma, Arial, sans-serif;
+      direction: rtl;
+    }
+    .archive-card {
+      background: #fff;
+      border: 1.5px solid var(--navy);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(11, 35, 90, 0.1);
+    }
+    .archive-hdr {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .archive-hdr h2 { margin: 0; font-size: 16px; }
+    .archive-body { padding: 14px; }
+    .case-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .case-meta strong { display: block; font-size: 15px; color: var(--navy); margin-bottom: 4px; }
+    .case-meta span { font-size: 12.5px; color: #475569; }
+    .case-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .sheets-wrap {
       max-width: 820px;
@@ -76,12 +126,45 @@
       box-shadow: 0 8px 24px rgba(11, 35, 90, 0.14);
     }
 
+    /* شريط التاريخ ونوع التقييم أعلى الورقة الأولى */
+    .top-meta-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border: 2px solid var(--navy);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    .meta-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      direction: rtl;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+    .meta-box input, .meta-box select {
+      border: 1px solid var(--navy);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12.5px;
+      background: #fff;
+      color: #000;
+      font-family: Tahoma, Arial, sans-serif;
+      flex: 1;
+      max-width: 190px;
+    }
+
     .hdr-grid {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 4px;
     }
     .hdr-left, .hdr-right {
       text-align: center;
@@ -108,12 +191,12 @@
     .hdr-line {
       height: 4px;
       background: var(--navy);
-      margin: 12px 26px 22px;
+      margin: 10px 26px 20px;
     }
 
     .name-box {
-      width: 72%;
-      margin: 0 auto 28px;
+      width: 74%;
+      margin: 0 auto 24px;
       border: 3px solid var(--navy);
       padding: 8px 14px;
       display: flex;
@@ -161,7 +244,7 @@
       display: grid;
       grid-template-columns: repeat(16, 1fr);
       border: 2px solid var(--navy);
-      margin: 0 8px 34px;
+      margin: 0 8px 30px;
     }
     .tooth-cell {
       border-right: 1.5px solid var(--navy);
@@ -189,8 +272,8 @@
       padding: 0 24px;
       display: flex;
       flex-direction: column;
-      gap: 34px;
-      margin-bottom: 40px;
+      gap: 30px;
+      margin-bottom: 34px;
       font-size: 20px;
       font-weight: bold;
     }
@@ -224,16 +307,8 @@
       font-size: 15px;
       font-weight: bold;
     }
-    .page-num {
-      text-align: center;
-      font-size: 22px;
-      font-weight: bold;
-    }
-    .sig {
-      text-align: right;
-      font-style: italic;
-      font-size: 16px;
-    }
+    .page-num { text-align: center; font-size: 22px; font-weight: bold; }
+    .sig { text-align: right; font-style: italic; font-size: 16px; }
 
     .ribbon-wrap {
       display: flex;
@@ -266,10 +341,7 @@
       gap: 14px;
       min-height: 112px;
     }
-    .xray-label {
-      font-size: 20px;
-      font-weight: bold;
-    }
+    .xray-label { font-size: 20px; font-weight: bold; }
     .xray-pair { display: flex; gap: 10px; }
     .paren-slot {
       width: 150px;
@@ -289,16 +361,44 @@
       color: #475569;
       font-family: Tahoma, Arial, sans-serif;
     }
-    .paren-slot img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .paren-slot img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--navy);
+      border-top: 2px solid var(--gold);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      z-index: 60;
+      font-family: Tahoma, Arial, sans-serif;
+      direction: rtl;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 11px 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .nav-btn.active {
+      color: var(--gold);
+      background: rgba(255, 255, 255, 0.08);
     }
 
     @media print {
-      .toolbar { display: none !important; }
+      .toolbar, .bottom-nav, .archive-wrap { display: none !important; }
       body { background: #fff; padding: 0; }
-      .sheets-wrap { gap: 0; max-width: none; padding: 0; }
+      .sheets-wrap { gap: 0; max-width: none; padding: 0; display: flex !important; }
       .sheet {
         box-shadow: none;
         page-break-after: always;
@@ -309,22 +409,49 @@
   </style>
 </head>
 <body>
-  <div class="toolbar">
+  <div class="toolbar" id="editorToolbar">
     <div class="title">E.t. Case Sheet — Student Form</div>
     <div class="actions">
-      <button type="button" class="btn green" id="shareWaBtn">Send WhatsApp</button>
-      <button type="button" class="btn" id="printPdfBtn">Print / Save PDF</button>
-      <button type="button" class="btn gold" id="saveLocalBtn">Save Draft</button>
-      <button type="button" class="btn red" id="clearBtn">Clear</button>
+      <button type="button" class="btn green" id="saveCaseBtn">حفظ في Case Sheet</button>
+      <button type="button" class="btn" id="printPdfBtn">طباعة / حفظ PDF</button>
+      <button type="button" class="btn gold" id="shareWaBtn">واتساب</button>
+      <button type="button" class="btn red" id="clearBtn">تفريغ</button>
     </div>
   </div>
 
   <input type="file" id="xrayFileInput" accept="image/*" hidden />
 
-  <div class="sheets-wrap" id="sheetsWrap">
+  <!-- تبويب Case Sheet: جميع الملفات التي تم تعبئتها -->
+  <section class="archive-wrap hidden" id="caseSheetTab">
+    <div class="archive-card">
+      <div class="archive-hdr">
+        <h2>Case Sheet — الملفات المحفوظة</h2>
+        <button type="button" class="btn green" id="newCaseFromArchiveBtn">+ إضافة ملف جديد</button>
+      </div>
+      <div class="archive-body" id="casesList"></div>
+    </div>
+  </section>
+
+  <!-- تبويب إضافة: تعبئة الورقتين -->
+  <div class="sheets-wrap" id="addTab">
     <!-- الصفحة 1 -->
     <section class="sheet" id="page1">
       <div>
+        <div class="top-meta-bar">
+          <div class="meta-box">
+            <label for="sheetDate">التاريخ:</label>
+            <input type="date" id="sheetDate" />
+          </div>
+          <div class="meta-box">
+            <label for="evalType">النوع:</label>
+            <select id="evalType">
+              <option value="تقييم اولي">تقييم اولي</option>
+              <option value="تقييم نهائي">تقييم نهائي</option>
+              <option value="اختبار نهائي">اختبار نهائي</option>
+            </select>
+          </div>
+        </div>
+
         <div class="hdr-grid">
           <div class="hdr-left">
             AL- SAEEDA UNIVERSITY<br/>
@@ -434,19 +561,61 @@
     </section>
   </div>
 
+  <!-- شريط التنقل السفلي -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="navAddBtn">➕ إضافة</button>
+    <button type="button" class="nav-btn" id="navCaseSheetBtn">📁 Case Sheet</button>
+  </nav>
+
   <script>
     (function () {
-      const KEY = "et_case_sheet_v2";
+      const STORAGE_KEY = "et_case_sheets_archive_v1";
       const toothGrid = document.getElementById("toothGrid");
       const fileInput = document.getElementById("xrayFileInput");
+
+      let activeTab = "add";
+      let editingId = null;
       let activeSlot = null;
       let imagesMap = {};
+      let memCases = [];
+
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
 
       for (let i = 0; i < 16; i++) {
         const cell = document.createElement("div");
         cell.className = "tooth-cell";
         cell.innerHTML = `<input type="text" maxlength="3" data-tooth="top_${i}" /><input type="text" maxlength="3" data-tooth="bot_${i}" />`;
         toothGrid.appendChild(cell);
+      }
+
+      function loadCases() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return arr;
+          }
+        } catch (_) {}
+        return memCases;
+      }
+
+      function saveCases(arr) {
+        memCases = arr;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (_) {}
+      }
+
+      function renderSlots() {
+        document.querySelectorAll(".paren-slot").forEach((slot) => {
+          const k = slot.getAttribute("data-slot");
+          if (imagesMap[k]) {
+            slot.innerHTML = `<img src="${imagesMap[k]}" alt="${k}" />`;
+          } else {
+            slot.textContent = "Tap to add X-ray";
+          }
+        });
       }
 
       document.querySelectorAll(".paren-slot").forEach((slot) => {
@@ -463,90 +632,261 @@
         reader.onload = () => {
           imagesMap[activeSlot] = reader.result;
           renderSlots();
-          saveDraft(false);
         };
         reader.readAsDataURL(file);
         fileInput.value = "";
       });
 
-      function renderSlots() {
-        document.querySelectorAll(".paren-slot").forEach((slot) => {
-          const k = slot.getAttribute("data-slot");
-          if (imagesMap[k]) {
-            slot.innerHTML = `<img src="${imagesMap[k]}" alt="${k}" />`;
-          } else {
-            slot.textContent = "Tap to add X-ray";
-          }
-        });
-      }
-
-      function saveDraft(showAlert) {
-        const data = {
-          name: document.getElementById("studentName").value,
-          fields: {},
-          teeth: {},
-          images: imagesMap
-        };
+      function collectCurrentCase() {
+        const fields = {};
+        const teeth = {};
         document.querySelectorAll("[data-field]").forEach((el) => {
-          data.fields[el.getAttribute("data-field")] = el.value;
+          fields[el.getAttribute("data-field")] = el.value;
         });
         document.querySelectorAll("[data-tooth]").forEach((el) => {
-          data.teeth[el.getAttribute("data-tooth")] = el.value;
+          teeth[el.getAttribute("data-tooth")] = el.value;
         });
-        try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {}
-        if (showAlert) alert("Draft saved.");
+        return {
+          id: editingId || ("case_" + Date.now()),
+          date: document.getElementById("sheetDate").value || todayISO(),
+          evalType: document.getElementById("evalType").value,
+          name: document.getElementById("studentName").value.trim(),
+          fields,
+          teeth,
+          images: { ...imagesMap },
+          updatedAt: new Date().toLocaleString()
+        };
       }
 
-      function loadDraft() {
-        try {
-          const raw = localStorage.getItem(KEY);
-          if (!raw) return;
-          const data = JSON.parse(raw);
-          document.getElementById("studentName").value = data.name || "";
-          Object.entries(data.fields || {}).forEach(([k, v]) => {
-            const el = document.querySelector(`[data-field="${k}"]`);
-            if (el) el.value = v;
-          });
-          Object.entries(data.teeth || {}).forEach(([k, v]) => {
-            const el = document.querySelector(`[data-tooth="${k}"]`);
-            if (el) el.value = v;
-          });
-          imagesMap = data.images || {};
-          renderSlots();
-        } catch (_) {}
+      function fillFormWithCase(item) {
+        editingId = item.id;
+        document.getElementById("sheetDate").value = item.date || todayISO();
+        document.getElementById("evalType").value = item.evalType || "تقييم اولي";
+        document.getElementById("studentName").value = item.name || "";
+        document.querySelectorAll("[data-field]").forEach((el) => {
+          el.value = (item.fields && item.fields[el.getAttribute("data-field")]) || "";
+        });
+        document.querySelectorAll("[data-tooth]").forEach((el) => {
+          el.value = (item.teeth && item.teeth[el.getAttribute("data-tooth")]) || "";
+        });
+        imagesMap = { ...(item.images || {}) };
+        renderSlots();
       }
 
-      document.getElementById("saveLocalBtn").addEventListener("click", () => saveDraft(true));
-      document.getElementById("printPdfBtn").addEventListener("click", () => window.print());
-
-      document.getElementById("clearBtn").addEventListener("click", () => {
-        if (!confirm("Clear all fields and X-ray images?")) return;
-        localStorage.removeItem(KEY);
+      function resetForm() {
+        editingId = null;
+        document.getElementById("sheetDate").value = todayISO();
+        document.getElementById("evalType").value = "تقييم اولي";
         document.getElementById("studentName").value = "";
         document.querySelectorAll("[data-field], [data-tooth]").forEach((el) => (el.value = ""));
         imagesMap = {};
         renderSlots();
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        const isCaseTab = tab === "cases";
+        document.getElementById("caseSheetTab").classList.toggle("hidden", !isCaseTab);
+        document.getElementById("addTab").classList.toggle("hidden", isCaseTab);
+        document.getElementById("editorToolbar").classList.toggle("hidden", isCaseTab);
+        document.getElementById("navAddBtn").classList.toggle("active", !isCaseTab);
+        document.getElementById("navCaseSheetBtn").classList.toggle("active", isCaseTab);
+        if (isCaseTab) renderCasesList();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderCasesList() {
+        const listEl = document.getElementById("casesList");
+        const cases = loadCases();
+        if (!cases.length) {
+          listEl.innerHTML = `<p style="text-align:center;color:#64748b;margin:20px 0;">لا توجد ملفات محفوظة بعد. اضغط على «إضافة» لتعبئة ملف جديد.</p>`;
+          return;
+        }
+        listEl.innerHTML = "";
+        cases.forEach((c) => {
+          const row = document.createElement("div");
+          row.className = "case-item";
+          row.innerHTML = `
+            <div class="case-meta">
+              <strong>${c.name || "بدون اسم"} — ${c.evalType || ""}</strong>
+              <span>التاريخ: ${c.date || "-"} | آخر حفظ: ${c.updatedAt || ""}</span>
+            </div>
+            <div class="case-actions">
+              <button type="button" class="btn" data-open="${c.id}">فتح / تعديل</button>
+              <button type="button" class="btn green" data-print-id="${c.id}">PDF / طباعة</button>
+              <button type="button" class="btn red" data-del-id="${c.id}">حذف</button>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      function openPrintableSheetHtml(item) {
+        const slotsHtml = [
+          ["- Preoperative :", "preop_1"],
+          ["- WL :", "wl_1"],
+          ["- MC :", "mc_1"],
+          ["- Obturation Before Cutting :", "obt_before_1"],
+          ["- Obturation After Cutting :", "obt_after_1"]
+        ].map(([lbl, key]) => {
+          const img = item.images && item.images[key]
+            ? `<img src="${item.images[key]}" style="width:100%;height:100%;object-fit:cover;" />`
+            : "";
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0;min-height:105px;">
+              <div style="font-size:19px;font-weight:bold;">${lbl}</div>
+              <div style="width:155px;height:105px;border-left:5px solid #0b235a;border-right:5px solid #0b235a;border-radius:42px/52px;overflow:hidden;">${img}</div>
+            </div>
+          `;
+        }).join("");
+
+        const teethCols = Array.from({ length: 16 }, (_, i) => {
+          const t = (item.teeth && item.teeth[`top_${i}`]) || "";
+          const b = (item.teeth && item.teeth[`bot_${i}`]) || "";
+          const br = i === 7 ? "border-right:3px solid #0b235a;" : "border-right:1.5px solid #0b235a;";
+          return `<div style="flex:1;${br}display:flex;flex-direction:column;">
+            <div style="height:28px;border-bottom:1.5px solid #0b235a;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;">${escapeHtml(t)}</div>
+            <div style="height:28px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;">${escapeHtml(b)}</div>
+          </div>`;
+        }).join("");
+
+        const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Case Sheet</title>
+          <style>
+            body{font-family:"Times New Roman",serif;color:#0b235a;margin:0;padding:12px;}
+            .page{border:4px solid #0b235a;outline:2px solid #0b235a;outline-offset:-8px;padding:18px;min-height:95vh;display:flex;flex-direction:column;justify-content:space-between;page-break-after:always;}
+            .hdr{display:flex;justify-content:space-between;align-items:center;text-align:center;font-weight:bold;border-bottom:4px solid #0b235a;padding-bottom:10px;margin-bottom:14px;}
+            .meta{display:flex;justify-content:space-between;font-family:Tahoma,sans-serif;font-size:13px;font-weight:bold;margin-bottom:12px;direction:rtl;}
+            .name{border:3px solid #0b235a;padding:8px 14px;width:72%;margin:0 auto 18px;font-size:19px;font-weight:bold;}
+            .teeth{display:flex;border:2px solid #0b235a;margin-bottom:24px;}
+            .row{margin:18px 0;font-size:19px;font-weight:bold;}
+            .footer{display:flex;justify-content:space-between;font-weight:bold;font-size:15px;}
+          </style></head><body>
+          <div class="page">
+            <div>
+              <div class="meta"><span>التاريخ: ${escapeHtml(item.date)}</span><span>النوع: ${escapeHtml(item.evalType)}</span></div>
+              <div class="hdr">
+                <div>AL- SAEEDA UNIVERSITY<br>COLLEGE OF DENTISTRY<br>Dental Clinic</div>
+                <div>Endodontic treatment<br>E.t. Case sheet<br>3rd level</div>
+              </div>
+              <div class="name">name: ${escapeHtml(item.name)}</div>
+              <div style="text-align:center;font-weight:bold;font-size:18px;margin-bottom:6px;">Tooth</div>
+              <div style="display:flex;justify-content:space-around;font-weight:bold;margin-bottom:4px;"><span>right</span><span>left</span></div>
+              <div class="teeth">${teethCols}</div>
+              <div class="row">• W.I. : ${escapeHtml(item.fields?.wi)}</div>
+              <div class="row">• I.A.F : ${escapeHtml(item.fields?.iaf)} &nbsp;&nbsp; &amp; M.A.F. : ${escapeHtml(item.fields?.maf)}</div>
+              <div class="row">• M.A.C : ${escapeHtml(item.fields?.mac)}</div>
+            </div>
+            <div class="footer"><span></span><span>1</span><span style="font-style:italic;">Dr. Shaimaa Al Duilami</span></div>
+          </div>
+          <div class="page">
+            <div>
+              <div style="text-align:center;font-size:24px;font-weight:bold;margin-bottom:14px;">(X-ray)</div>
+              ${slotsHtml}
+            </div>
+            <div class="footer"><span></span><span>2</span><span style="font-style:italic;">Dr. Shaimaa Al Duilami</span></div>
+          </div>
+          <script>setTimeout(()=>window.print(),300);<\/script>
+        </body></html>`;
+
+        const win = window.open("", "_blank");
+        if (win) {
+          win.document.open();
+          win.document.write(html);
+          win.document.close();
+        } else {
+          const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${item.name || "case-sheet"}.html`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          alert("تم تنزيل ملف العرض (HTML)؛ افتحه واطبعه أو احفظه كـ PDF.");
+        }
+      }
+
+      document.getElementById("saveCaseBtn").addEventListener("click", () => {
+        const current = collectCurrentCase();
+        if (!current.name) {
+          alert("يرجى كتابة الاسم في مربع name قبل الحفظ.");
+          return;
+        }
+        const cases = loadCases();
+        const idx = cases.findIndex((x) => x.id === current.id);
+        if (idx >= 0) cases[idx] = current;
+        else cases.unshift(current);
+        saveCases(cases);
+        editingId = current.id;
+        alert("تم حفظ الملف في Case Sheet.");
+      });
+
+      document.getElementById("printPdfBtn").addEventListener("click", () => {
+        const current = collectCurrentCase();
+        try {
+          window.print();
+        } catch (_) {
+          openPrintableSheetHtml(current);
+        }
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        if (!confirm("تفريغ جميع حقول الورقتين؟")) return;
+        resetForm();
       });
 
       document.getElementById("shareWaBtn").addEventListener("click", () => {
-        const name = document.getElementById("studentName").value || "-";
-        const wi = document.querySelector('[data-field="wi"]').value || "-";
-        const iaf = document.querySelector('[data-field="iaf"]').value || "-";
-        const maf = document.querySelector('[data-field="maf"]').value || "-";
-        const mac = document.querySelector('[data-field="mac"]').value || "-";
+        const c = collectCurrentCase();
         const txt = [
           "E.t. Case Sheet (3rd Level)",
-          `Name: ${name}`,
-          `W.I.: ${wi}`,
-          `I.A.F: ${iaf} | M.A.F: ${maf}`,
-          `M.A.C: ${mac}`,
+          `Date: ${c.date}`,
+          `Type: ${c.evalType}`,
+          `Name: ${c.name || "-"}`,
+          `W.I.: ${c.fields.wi || "-"}`,
+          `I.A.F: ${c.fields.iaf || "-"} | M.A.F: ${c.fields.maf || "-"}`,
+          `M.A.C: ${c.fields.mac || "-"}`,
           "X-ray: Preoperative, WL, MC, Obturation Before Cutting, Obturation After Cutting",
-          "Note: Export PDF/Print to attach X-ray images."
+          "Note: Use Print / Save PDF to attach X-ray images."
         ].join("\n");
         window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
       });
 
-      loadDraft();
+      document.getElementById("navAddBtn").addEventListener("click", () => switchTab("add"));
+      document.getElementById("navCaseSheetBtn").addEventListener("click", () => switchTab("cases"));
+      document.getElementById("newCaseFromArchiveBtn").addEventListener("click", () => {
+        resetForm();
+        switchTab("add");
+      });
+
+      document.getElementById("casesList").addEventListener("click", (e) => {
+        const openId = e.target.getAttribute("data-open");
+        const printId = e.target.getAttribute("data-print-id");
+        const delId = e.target.getAttribute("data-del-id");
+        const cases = loadCases();
+
+        if (openId) {
+          const found = cases.find((x) => x.id === openId);
+          if (found) {
+            fillFormWithCase(found);
+            switchTab("add");
+          }
+        } else if (printId) {
+          const found = cases.find((x) => x.id === printId);
+          if (found) openPrintableSheetHtml(found);
+        } else if (delId) {
+          if (!confirm("حذف هذا الملف من Case Sheet؟")) return;
+          saveCases(cases.filter((x) => x.id !== delId));
+          renderCasesList();
+        }
+      });
+
+      document.getElementById("sheetDate").value = todayISO();
+      renderSlots();
     })();
   </script>
 </body>
