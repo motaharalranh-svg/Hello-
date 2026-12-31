@@ -21,7 +21,6 @@
       padding-bottom: 40px;
     }
 
-    /* شريط تحكم علوي للطالب (لا يظهر في الطباعة) */
     .toolbar {
       position: sticky;
       top: 0;
@@ -37,15 +36,8 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.2);
       font-family: Tahoma, Arial, sans-serif;
     }
-    .toolbar .title {
-      font-size: 14px;
-      font-weight: bold;
-    }
-    .toolbar .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .toolbar .title { font-size: 14px; font-weight: bold; }
+    .toolbar .actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .btn {
       border: none;
       border-radius: 7px;
@@ -69,7 +61,6 @@
       gap: 20px;
     }
 
-    /* ورقة A4 بإطار أزرق مزدوج مطابق للصور */
     .sheet {
       background: var(--paper);
       width: 100%;
@@ -85,7 +76,6 @@
       box-shadow: 0 8px 24px rgba(11, 35, 90, 0.14);
     }
 
-    /* الصفحة 1 */
     .hdr-grid {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -193,9 +183,7 @@
       outline: none;
       padding: 0;
     }
-    .tooth-cell input:last-child {
-      border-bottom: none;
-    }
+    .tooth-cell input:last-child { border-bottom: none; }
 
     .p1-fields {
       padding: 0 24px;
@@ -228,20 +216,25 @@
       gap: 18px;
     }
 
-    .p1-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
+    .p1-footer, .p2-footer {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: end;
       padding: 0 18px 8px;
       font-size: 15px;
       font-weight: bold;
     }
+    .page-num {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
     .sig {
+      text-align: right;
       font-style: italic;
       font-size: 16px;
     }
 
-    /* الصفحة 2: X-ray */
     .ribbon-wrap {
       display: flex;
       justify-content: center;
@@ -274,16 +267,13 @@
       min-height: 112px;
     }
     .xray-label {
-      font-size: 21px;
+      font-size: 20px;
       font-weight: bold;
     }
-    .xray-pair {
-      display: flex;
-      gap: 10px;
-    }
+    .xray-pair { display: flex; gap: 10px; }
     .paren-slot {
-      width: 145px;
-      height: 110px;
+      width: 150px;
+      height: 108px;
       border-left: 5px solid var(--navy);
       border-right: 5px solid var(--navy);
       border-radius: 44px / 55px;
@@ -303,20 +293,6 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-    }
-    .page-num {
-      text-align: center;
-      font-size: 22px;
-      font-weight: bold;
-      padding-bottom: 4px;
-    }
-    .scanned-by {
-      position: absolute;
-      right: 18px;
-      bottom: -22px;
-      font-size: 13px;
-      font-weight: bold;
-      font-style: italic;
     }
 
     @media print {
@@ -402,7 +378,7 @@
 
       <div class="p1-footer">
         <span></span>
-        <span>1</span>
+        <span class="page-num">1</span>
         <span class="sig">Dr. Shaimaa Al Duilami</span>
       </div>
     </section>
@@ -422,49 +398,50 @@
         </div>
 
         <div class="xray-row">
-          <div class="xray-label">- W.L :</div>
+          <div class="xray-label">- WL :</div>
           <div class="xray-pair">
             <div class="paren-slot" data-slot="wl_1">Tap to add X-ray</div>
           </div>
         </div>
 
         <div class="xray-row">
-          <div class="xray-label">- B.L.F :</div>
-          <div class="xray-pair">
-            <div class="paren-slot" data-slot="blf_1">Tap to add X-ray</div>
-          </div>
-        </div>
-
-        <div class="xray-row">
-          <div class="xray-label">- M.C :</div>
+          <div class="xray-label">- MC :</div>
           <div class="xray-pair">
             <div class="paren-slot" data-slot="mc_1">Tap to add X-ray</div>
-            <div class="paren-slot" data-slot="mc_2">Tap to add X-ray</div>
           </div>
         </div>
 
         <div class="xray-row">
-          <div class="xray-label">- Obturation :</div>
+          <div class="xray-label">- Obturation Before Cutting :</div>
           <div class="xray-pair">
-            <div class="paren-slot" data-slot="obt_1">Tap to add X-ray</div>
+            <div class="paren-slot" data-slot="obt_before_1">Tap to add X-ray</div>
+          </div>
+        </div>
+
+        <div class="xray-row">
+          <div class="xray-label">- Obturation After Cutting :</div>
+          <div class="xray-pair">
+            <div class="paren-slot" data-slot="obt_after_1">Tap to add X-ray</div>
           </div>
         </div>
       </div>
 
-      <div class="page-num">2</div>
-      <div class="scanned-by">Scanned by hamadalah</div>
+      <div class="p2-footer">
+        <span></span>
+        <span class="page-num">2</span>
+        <span class="sig">Dr. Shaimaa Al Duilami</span>
+      </div>
     </section>
   </div>
 
   <script>
     (function () {
-      const KEY = "et_case_sheet_v1";
+      const KEY = "et_case_sheet_v2";
       const toothGrid = document.getElementById("toothGrid");
       const fileInput = document.getElementById("xrayFileInput");
       let activeSlot = null;
       let imagesMap = {};
 
-      // إنشاء 16 عموداً × صفين لمخطط الأسنان
       for (let i = 0; i < 16; i++) {
         const cell = document.createElement("div");
         cell.className = "tooth-cell";
@@ -563,6 +540,7 @@
           `W.I.: ${wi}`,
           `I.A.F: ${iaf} | M.A.F: ${maf}`,
           `M.A.C: ${mac}`,
+          "X-ray: Preoperative, WL, MC, Obturation Before Cutting, Obturation After Cutting",
           "Note: Export PDF/Print to attach X-ray images."
         ].join("\n");
         window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
