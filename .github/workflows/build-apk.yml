@@ -32,50 +32,24 @@ jobs:
           if [ -n "$MAIN_KT" ]; then
             PKG_DIR=$(dirname "$MAIN_KT")
             PKG_NAME=$(grep -m1 '^package ' "$MAIN_KT" | sed 's/package //; s/;.*//')
-            cat <<EOF > "$PKG_DIR/AndroidBridge.kt"
-package $PKG_NAME
-
-import android.content.Context
-import android.content.Intent
-import android.webkit.JavascriptInterface
-
-class AndroidBridge(private val context: Context) {
-    @JavascriptInterface
-    fun shareText(text: String) {
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        val chooser = Intent.createChooser(intent, "مشاركة Case Sheet")
-        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(chooser)
-    }
-}
-EOF
-            python3 - <<PY
-from pathlib import Path
-p = Path("$MAIN_KT")
-s = p.read_text(encoding="utf-8")
-if "AndroidBridge" not in s:
-    import_line = "import android.webkit.JavascriptInterface\n"
-    if "import android.webkit.JavascriptInterface" not in s:
-        s = s.replace("class MainActivity", import_line + "\nclass MainActivity", 1)
-    hook = """
-    override fun onResume() {
-        super.onResume()
-        bridge?.webView?.let { wv ->
-            wv.settings.javaScriptEnabled = true
-            wv.addJavascriptInterface(AndroidBridge(this), "AndroidBridge")
-        }
-    }
-"""
-    idx = s.rfind("}")
-    if idx != -1:
-        s = s[:idx] + hook + "}\n"
-        p.write_text(s, encoding="utf-8")
-PY
+            printf 'package %s\n\nimport android.content.Context\nimport android.content.Intent\nimport android.webkit.JavascriptInterface\n\nclass AndroidBridge(private val context: Context) {\n  @JavascriptInterface\n  fun shareText(text: String) {\n    val intent = Intent(Intent.ACTION_SEND).apply {\n      type = "text/plain"\n      putExtra(Intent.EXTRA_TEXT, text)\n      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)\n    }\n    val chooser = Intent.createChooser(intent, "مشاركة Case Sheet")\n    chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)\n    context.startActivity(chooser)\n  }\n}\n' "$PKG_NAME" > "$PKG_DIR/AndroidBridge.kt"
+            node -e '
+              const fs = require("fs");
+              const p = process.env.MAIN_KT;
+              let s = fs.readFileSync(p, "utf8");
+              if (!s.includes("AndroidBridge")) {
+                if (!s.includes("import android.webkit.JavascriptInterface")) {
+                  s = s.replace("class MainActivity", "import android.webkit.JavascriptInterface\n\nclass MainActivity");
+                }
+                const hook = "\n  override fun onResume() {\n    super.onResume()\n    bridge?.webView?.let { wv ->\n      wv.settings.javaScriptEnabled = true\n      wv.addJavascriptInterface(AndroidBridge(this), \"AndroidBridge\")\n    }\n  }\n";
+                const idx = s.lastIndexOf("}");
+                if (idx !== -1) s = s.slice(0, idx) + hook + "}\n";
+                fs.writeFileSync(p, s, "utf8");
+              }
+            '
           fi
+        env:
+          MAIN_KT: ${{ runner.temp }}/ignored
 
       - name: Build Debug APK
         run: |
