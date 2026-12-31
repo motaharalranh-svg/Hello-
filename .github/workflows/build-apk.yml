@@ -23,11 +23,59 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies and add Android
+      - name: Install dependencies and add native bridge
         run: |
           npm install
           npx cap add android
           npx cap sync android
+          MAIN_KT=$(find android/app/src/main/java -name "MainActivity.kt" | head -n 1)
+          if [ -n "$MAIN_KT" ]; then
+            PKG_DIR=$(dirname "$MAIN_KT")
+            PKG_NAME=$(grep -m1 '^package ' "$MAIN_KT" | sed 's/package //; s/;.*//')
+            cat <<EOF > "$PKG_DIR/AndroidBridge.kt"
+package $PKG_NAME
+
+import android.content.Context
+import android.content.Intent
+import android.webkit.JavascriptInterface
+
+class AndroidBridge(private val context: Context) {
+    @JavascriptInterface
+    fun shareText(text: String) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val chooser = Intent.createChooser(intent, "مشاركة Case Sheet")
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(chooser)
+    }
+}
+EOF
+            python3 - <<PY
+from pathlib import Path
+p = Path("$MAIN_KT")
+s = p.read_text(encoding="utf-8")
+if "AndroidBridge" not in s:
+    import_line = "import android.webkit.JavascriptInterface\n"
+    if "import android.webkit.JavascriptInterface" not in s:
+        s = s.replace("class MainActivity", import_line + "\nclass MainActivity", 1)
+    hook = """
+    override fun onResume() {
+        super.onResume()
+        bridge?.webView?.let { wv ->
+            wv.settings.javaScriptEnabled = true
+            wv.addJavascriptInterface(AndroidBridge(this), "AndroidBridge")
+        }
+    }
+"""
+    idx = s.rfind("}")
+    if idx != -1:
+        s = s[:idx] + hook + "}\n"
+        p.write_text(s, encoding="utf-8")
+PY
+          fi
 
       - name: Build Debug APK
         run: |
