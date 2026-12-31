@@ -765,24 +765,40 @@
         alert("تم حفظ الملف في Case Sheet.");
       });
 
-      document.getElementById("nativeShareBtn").addEventListener("click", () => {
-        const c = collectCurrentCase();
-        const payload = [
-          "Endodontic Treatment - E.t. Case Sheet",
-          `Date: ${c.date}`,
-          `Type: ${c.evalType}`,
-          `Name: ${c.name || "-"}`,
-          `W.I.: ${c.fields.wi || "-"}`,
-          `I.A.F: ${c.fields.iaf || "-"} | M.A.F: ${c.fields.maf || "-"}`,
-          `M.A.C: ${c.fields.mac || "-"}`
-        ].join("\n");
+      document.getElementById("nativeShareBtn").addEventListener("click", async () => {
+  const c = collectCurrentCase();
+  const payload = [
+    "Endodontic Treatment - E.t. Case Sheet",
+    `Date: ${c.date}`,
+    `Type: ${c.evalType}`,
+    `Name: ${c.name || "-"}`,
+    `W.I.: ${c.fields.wi || "-"}`,
+    `I.A.F: ${c.fields.iaf || "-"} | M.A.F: ${c.fields.maf || "-"}`,
+    `M.A.C: ${c.fields.mac || "-"}`
+  ].join("\n");
 
-        if (window.AndroidBridge && typeof window.AndroidBridge.shareText === "function") {
-          window.AndroidBridge.shareText(payload);
-        } else {
-          alert("الجسر الأصلي غير متاح في المتصفح؛ يعمل داخل تطبيق أندرويد فقط.");
-        }
-      });
+  if (window.AndroidBridge && typeof window.AndroidBridge.shareText === "function") {
+    window.AndroidBridge.shareText(payload);
+    return;
+  }
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "E.t. Case Sheet", text: payload });
+      return;
+    } catch (_) {}
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(payload);
+      alert("تم نسخ بيانات الحالة إلى الحافظة.");
+      return;
+    } catch (_) {}
+  }
+
+  alert(payload);
+}),
 
       document.getElementById("clearBtn").addEventListener("click", () => {
         if (!confirm("تفريغ جميع حقول الورقتين؟")) return;
