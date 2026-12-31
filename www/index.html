@@ -62,14 +62,14 @@
     }
     .actions {
       display: flex;
-      gap: 4px;
+      gap: 5px;
       flex-shrink: 0;
     }
     .btn {
       border: none;
       border-radius: 7px;
-      padding: 6px 8px;
-      font-size: 11px;
+      padding: 6px 10px;
+      font-size: 11.5px;
       font-weight: bold;
       cursor: pointer;
       color: #fff;
@@ -77,10 +77,12 @@
       white-space: nowrap;
     }
     .btn.green { background: #15803d; }
+    .btn.amber { background: #b45309; }
     .btn.red { background: #b91c1c; }
 
     .hidden { display: none !important; }
 
+    /* قائمة Case Sheet */
     .archive-wrap {
       width: 100%;
       max-width: 780px;
@@ -121,8 +123,33 @@
     }
     .case-meta strong { display: block; font-size: 13.5px; color: var(--navy); margin-bottom: 3px; }
     .case-meta span { font-size: 11.5px; color: #475569; }
-    .case-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .case-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
+    /* وضع المعاينة للقطة الشاشة */
+    .preview-bar {
+      width: 100%;
+      max-width: 780px;
+      margin: 10px auto 0;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: Tahoma, Arial, sans-serif;
+      direction: rtl;
+    }
+    .preview-note {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--navy);
+      background: #fff;
+      border: 1px solid var(--navy);
+      border-radius: 8px;
+      padding: 6px 10px;
+      flex: 1;
+    }
+
+    /* الورقتان */
     .sheets-wrap {
       width: 100%;
       max-width: 780px;
@@ -250,7 +277,6 @@
       margin: 0 auto;
     }
 
-    /* شبكة الأسنان 16 عموداً واضحة داخل عرض الشاشة */
     .tooth-grid {
       display: grid;
       grid-template-columns: repeat(16, minmax(0, 1fr));
@@ -368,6 +394,17 @@
     }
     .paren-slot img { width: 100%; height: 100%; object-fit: cover; }
 
+    /* تعطيل التفاعل في وضع المعاينة للقطة الشاشة */
+    .preview-mode input,
+    .preview-mode select {
+      pointer-events: none;
+    }
+    .preview-mode .paren-slot {
+      cursor: default;
+      background: #fff;
+      color: transparent;
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -398,13 +435,6 @@
       color: var(--gold);
       background: rgba(255, 255, 255, 0.08);
     }
-
-    @media print {
-      .topbar, .bottom-nav, .archive-wrap { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .sheets-wrap { gap: 0; max-width: none; padding: 0; display: flex !important; }
-      .sheet { page-break-after: always; border: 3px solid var(--navy); }
-    }
   </style>
 </head>
 <body>
@@ -419,7 +449,6 @@
     </div>
     <div class="actions">
       <button type="button" class="btn green" id="saveCaseBtn">حفظ في Case Sheet</button>
-      <button type="button" class="btn" id="pdfBtn">حفظ PDF</button>
       <button type="button" class="btn red" id="clearBtn">تفريغ</button>
     </div>
   </header>
@@ -435,6 +464,11 @@
       <div class="archive-body" id="casesList"></div>
     </div>
   </section>
+
+  <div class="preview-bar hidden" id="previewBar">
+    <div class="preview-note">وضع المعاينة — جاهز لأخذ لقطة شاشة (Screenshot)</div>
+    <button type="button" class="btn red" id="closePreviewBtn">إغلاق المعاينة</button>
+  </div>
 
   <div class="sheets-wrap" id="addTab">
     <section class="sheet" id="page1">
@@ -548,11 +582,15 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "et_case_sheets_archive_v3";
+      const STORAGE_KEY = "et_case_sheets_archive_v4";
       const toothGrid = document.getElementById("toothGrid");
       const fileInput = document.getElementById("xrayFileInput");
+      const addTab = document.getElementById("addTab");
+      const previewBar = document.getElementById("previewBar");
+      const editorToolbar = document.getElementById("editorToolbar");
 
       let editingId = null;
+      let isPreviewMode = false;
       let activeSlot = null;
       let imagesMap = {};
       let memCases = [];
@@ -591,13 +629,22 @@
           if (imagesMap[k]) {
             slot.innerHTML = `<img src="${imagesMap[k]}" alt="${k}" />`;
           } else {
-            slot.textContent = "Tap to add X-ray";
+            slot.textContent = isPreviewMode ? "" : "Tap to add X-ray";
           }
         });
       }
 
+      function setPreviewMode(enabled) {
+        isPreviewMode = enabled;
+        addTab.classList.toggle("preview-mode", enabled);
+        previewBar.classList.toggle("hidden", !enabled);
+        editorToolbar.classList.toggle("hidden", enabled);
+        renderSlots();
+      }
+
       document.querySelectorAll(".paren-slot").forEach((slot) => {
         slot.addEventListener("click", () => {
+          if (isPreviewMode) return;
           activeSlot = slot.getAttribute("data-slot");
           fileInput.click();
         });
@@ -663,11 +710,16 @@
 
       function switchTab(tab) {
         const isCaseTab = tab === "cases";
+        if (!isCaseTab) setPreviewMode(false);
         document.getElementById("caseSheetTab").classList.toggle("hidden", !isCaseTab);
-        document.getElementById("addTab").classList.toggle("hidden", isCaseTab);
+        addTab.classList.toggle("hidden", isCaseTab);
+        if (isCaseTab) {
+          previewBar.classList.add("hidden");
+          editorToolbar.classList.remove("hidden");
+          renderCasesList();
+        }
         document.getElementById("navAddBtn").classList.toggle("active", !isCaseTab);
         document.getElementById("navCaseSheetBtn").classList.toggle("active", isCaseTab);
-        if (isCaseTab) renderCasesList();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
@@ -688,88 +740,13 @@
               <span>التاريخ: ${c.date || "-"} | ${c.updatedAt || ""}</span>
             </div>
             <div class="case-actions">
-              <button type="button" class="btn" data-open="${c.id}">فتح / تعديل</button>
-              <button type="button" class="btn green" data-pdf-id="${c.id}">حفظ PDF</button>
-              <button type="button" class="btn red" data-del-id="${c.id}">حذف</button>
+              <button type="button" class="btn" data-view="${c.id}">فتح</button>
+              <button type="button" class="btn amber" data-edit="${c.id}">تعديل</button>
+              <button type="button" class="btn red" data-del="${c.id}">حذف</button>
             </div>
           `;
           listEl.appendChild(row);
         });
-      }
-
-      function pdfEsc(str) {
-        return String(str || "")
-          .replace(/[^\x20-\x7E]/g, " ")
-          .replace(/\\/g, "\\\\")
-          .replace(/\(/g, "\\(")
-          .replace(/\)/g, "\\)");
-      }
-
-      function downloadPdf(item) {
-        const teethSummary = [];
-        for (let i = 0; i < 16; i++) {
-          const t = (item.teeth && item.teeth[`top_${i}`]) || "";
-          const b = (item.teeth && item.teeth[`bot_${i}`]) || "";
-          if (t || b) teethSummary.push(`${i + 1}:${t}/${b}`);
-        }
-        const imgs = item.images || {};
-        const p1Lines = [
-          "AL-SAEEDA UNIVERSITY - COLLEGE OF DENTISTRY",
-          "Endodontic Treatment - E.t. Case Sheet (3rd Level)",
-          `Date: ${item.date || "-"} | Type: ${item.evalType || "-"}`,
-          `Name: ${item.name || "-"}`,
-          `Teeth: ${teethSummary.length ? teethSummary.join(", ") : "-"}`,
-          `W.I.: ${item.fields?.wi || "-"}`,
-          `I.A.F: ${item.fields?.iaf || "-"} | M.A.F: ${item.fields?.maf || "-"}`,
-          `M.A.C: ${item.fields?.mac || "-"}`,
-          "Page 1"
-        ];
-        const p2Lines = [
-          "(X-ray)",
-          `Preoperative: ${imgs.preop_1 ? "Attached" : "Empty"}`,
-          `WL: ${imgs.wl_1 ? "Attached" : "Empty"}`,
-          `MC: ${imgs.mc_1 ? "Attached" : "Empty"}`,
-          `Obturation Before Cutting: ${imgs.obt_before_1 ? "Attached" : "Empty"}`,
-          `Obturation After Cutting: ${imgs.obt_after_1 ? "Attached" : "Empty"}`,
-          "Page 2"
-        ];
-        const makeStream = (lines) => {
-          let s = "BT\n/F1 13 Tf\n";
-          lines.forEach((line, idx) => {
-            s += `1 0 0 1 48 ${760 - idx * 38} Tm\n(${pdfEsc(line)}) Tj\n`;
-          });
-          return s + "ET\n";
-        };
-        const s1 = makeStream(p1Lines);
-        const s2 = makeStream(p2Lines);
-        const objs = [
-          "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
-          "2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj\n",
-          "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >> endobj\n",
-          "4 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >> endobj\n",
-          "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
-          `6 0 obj << /Length ${s1.length} >> stream\n${s1}endstream endobj\n`,
-          `7 0 obj << /Length ${s2.length} >> stream\n${s2}endstream endobj\n`
-        ];
-        let pdf = "%PDF-1.4\n";
-        const offsets = [0];
-        objs.forEach((o) => { offsets.push(pdf.length); pdf += o; });
-        const xrefStart = pdf.length;
-        pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
-        for (let i = 1; i <= objs.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
-        pdf += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-
-        const blob = new Blob([pdf], { type: "application/pdf" });
-        const url = URL.createObjectURL(blob);
-        const safeName = (item.name || "case_sheet").replace(/[^a-zA-Z0-9_-]+/g, "_");
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${safeName}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        alert("تم حفظ ملف PDF.");
       }
 
       document.getElementById("saveCaseBtn").addEventListener("click", () => {
@@ -787,11 +764,13 @@
         alert("تم حفظ الملف في Case Sheet.");
       });
 
-      document.getElementById("pdfBtn").addEventListener("click", () => downloadPdf(collectCurrentCase()));
-
       document.getElementById("clearBtn").addEventListener("click", () => {
         if (!confirm("تفريغ جميع حقول الورقتين؟")) return;
         resetForm();
+      });
+
+      document.getElementById("closePreviewBtn").addEventListener("click", () => {
+        switchTab("cases");
       });
 
       document.getElementById("navAddBtn").addEventListener("click", () => switchTab("add"));
@@ -802,16 +781,26 @@
       });
 
       document.getElementById("casesList").addEventListener("click", (e) => {
-        const openId = e.target.getAttribute("data-open");
-        const pdfId = e.target.getAttribute("data-pdf-id");
-        const delId = e.target.getAttribute("data-del-id");
+        const viewId = e.target.getAttribute("data-view");
+        const editId = e.target.getAttribute("data-edit");
+        const delId = e.target.getAttribute("data-del");
         const cases = loadCases();
-        if (openId) {
-          const found = cases.find((x) => x.id === openId);
-          if (found) { fillFormWithCase(found); switchTab("add"); }
-        } else if (pdfId) {
-          const found = cases.find((x) => x.id === pdfId);
-          if (found) downloadPdf(found);
+
+        if (viewId) {
+          const found = cases.find((x) => x.id === viewId);
+          if (found) {
+            fillFormWithCase(found);
+            document.getElementById("caseSheetTab").classList.add("hidden");
+            addTab.classList.remove("hidden");
+            setPreviewMode(true);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        } else if (editId) {
+          const found = cases.find((x) => x.id === editId);
+          if (found) {
+            fillFormWithCase(found);
+            switchTab("add");
+          }
         } else if (delId) {
           if (!confirm("حذف هذا الملف من Case Sheet؟")) return;
           saveCases(cases.filter((x) => x.id !== delId));
